@@ -15,10 +15,9 @@ import os
 final class SilentAudioKeeper {
     private var player: AVAudioPlayer?
     private var observers: [NSObjectProtocol] = []
+    private var isActive = false
 
-    func start() {
-        configureAndPlay()
-
+    init() {
         let center = NotificationCenter.default
 
         // after interruption, keep playing empty audio
@@ -33,21 +32,29 @@ final class SilentAudioKeeper {
             forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
+                guard let self else { return }
+                self.player = nil
+                guard self.isActive else { return }
                 Logger.playback.error("Audio media services were reset, rebuilding keeper")
                 SentrySDK.capture(message: "AVAudioSession media services were reset")
-                self?.player = nil
-                self?.configureAndPlay()
+                self.configureAndPlay()
             }
         })
     }
 
+    func start() {
+        isActive = true
+        configureAndPlay()
+    }
+
     func ensurePlaying() {
-        guard player?.isPlaying != true else { return }
+        guard isActive, player?.isPlaying != true else { return }
         Logger.playback.info("Silent keeper not playing, restarting")
         configureAndPlay()
     }
 
     func stop() {
+        isActive = false
         guard player != nil else { return }
         player?.stop()
         player = nil
@@ -61,6 +68,7 @@ final class SilentAudioKeeper {
 
         Task {
             try? await Task.sleep(for: .milliseconds(300))
+            guard isActive else { return }
             configureAndPlay()
         }
     }
@@ -92,7 +100,7 @@ final class SilentAudioKeeper {
     private func handleInterruption(_ notification: Notification) {
         guard let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: raw),
-              type == .ended else { return }
+              type == .ended, isActive else { return }
 
         try? AVAudioSession.sharedInstance().setActive(true)
         player?.play()

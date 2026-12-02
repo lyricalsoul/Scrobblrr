@@ -62,6 +62,22 @@ import Foundation
         #expect(tracker.observe(info(elapsed: 0), at: at(200), didScrobble: true) == .restarted)
     }
 
+    @Test func rewindWhilePausedAfterScrobbleIsRestartedOnResume() {
+        var tracker = PlaybackTracker()
+        _ = tracker.observe(info(elapsed: 100), at: start, didScrobble: true)
+        #expect(tracker.observe(info(elapsed: 110, playing: false), at: at(10), didScrobble: true) == .paused)
+        #expect(tracker.observe(info(elapsed: 0, playing: false), at: at(20), didScrobble: true) == .none)
+        #expect(tracker.observe(info(elapsed: 0), at: at(30), didScrobble: true) == .restarted)
+    }
+
+    @Test func spuriousPausedZeroThenResumeInPlaceIsResumed() {
+        var tracker = PlaybackTracker()
+        _ = tracker.observe(info(elapsed: 100), at: start, didScrobble: true)
+        _ = tracker.observe(info(elapsed: 110, playing: false), at: at(10), didScrobble: true)
+        _ = tracker.observe(info(elapsed: 0, playing: false), at: at(20), didScrobble: true)
+        #expect(tracker.observe(info(elapsed: 110), at: at(30), didScrobble: true) == .resumed)
+    }
+
     @Test func resetMakesNextNewTrack() {
         var tracker = PlaybackTracker()
         _ = tracker.observe(info(), at: start, didScrobble: false)

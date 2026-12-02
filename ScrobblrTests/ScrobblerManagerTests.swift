@@ -213,6 +213,24 @@ import SwiftData
         #expect(fake.scrobbled.last?.timestamp == Date(timeIntervalSince1970: 1_000_200))
     }
 
+    @Test func rewindWhilePausedScrobblesAgainOnResume() async {
+        let manager = make()
+        await play(manager, info(duration: 200))
+        #expect(await scheduled(1))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 1 })
+        tick(150)
+        await play(manager, info(duration: 200, elapsed: 150, playing: false))
+        await play(manager, info(duration: 200, elapsed: 0, playing: false))
+        tick(60)
+        await play(manager, info(duration: 200, elapsed: 0))
+        #expect(manager.current?.isPlaying == true)
+        #expect(await scheduled(2))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 2 })
+        #expect(fake.scrobbled.last?.timestamp == Date(timeIntervalSince1970: 1_000_210))
+    }
+
     @Test func seekForwardShortensDelay() async {
         let manager = make()
         await play(manager, info(duration: 200))

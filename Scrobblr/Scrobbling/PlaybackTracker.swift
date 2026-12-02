@@ -17,13 +17,15 @@ struct PlaybackTracker {
     private var last: (id: String, isPlaying: Bool, elapsed: Int, at: Date)?
 
     mutating func observe(_ info: GenericPlaybackInfo, at date: Date, didScrobble: Bool) -> PlaybackChange {
-        defer { last = (info.id, info.isPlaying, info.elapsedTimeSeconds, date) }
+        // paused readings can be `0` if the player is paused, so we need to keep the last elapsed time when paused
+        let keepsPausedPosition = last?.id == info.id && last?.isPlaying == false && !info.isPlaying
+        defer { last = (info.id, info.isPlaying, keepsPausedPosition ? last!.elapsed : info.elapsedTimeSeconds, date) }
         guard let last, last.id == info.id else { return .newTrack }
-        if last.isPlaying != info.isPlaying { return info.isPlaying ? .resumed : .paused }
-        guard info.isPlaying, let expected = position(at: date) else { return .none }
-        let drift = info.elapsedTimeSeconds - expected
-        guard abs(drift) > Self.seekTolerance else { return .none }
-        return drift < 0 && didScrobble ? .restarted : .seeked
+        guard info.isPlaying else { return last.isPlaying ? .paused : .none }
+        let drift = info.elapsedTimeSeconds - (position(at: date) ?? 0)
+        if drift < -Self.seekTolerance, didScrobble { return .restarted }
+        if !last.isPlaying { return .resumed }
+        return abs(drift) > Self.seekTolerance ? .seeked : .none
     }
 
     /// the last observed position extrapolated to `date` while playing

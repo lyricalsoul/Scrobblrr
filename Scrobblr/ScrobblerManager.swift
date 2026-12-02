@@ -188,6 +188,8 @@ final class ScrobblerManager {
             scheduleCommit(for: info)
         case .restarted:
             Logger.playback.info("Restarted \(info.displayName, privacy: .public)")
+            current = current?.withPlaying(true)
+            rawCurrent = rawCurrent?.withPlaying(true)
             playGeneration += 1
             didScrobbleCurrent = false
             let timestamp = date.addingTimeInterval(-Double(info.elapsedTimeSeconds))

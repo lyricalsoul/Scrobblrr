@@ -1657,24 +1657,24 @@
         }
       }
     },
-    "Open Scroblrr": {
+    "Open Scrobblrr": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Scroblrr"
+            "value": "Abrir Scrobblrr"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir Scroblrr"
+            "value": "Ouvrir Scrobblrr"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir o Scroblrr"
+            "value": "Abrir o Scrobblrr"
           }
         }
       }
@@ -1993,27 +1993,24 @@
     "Scrobblrr": {
       "shouldTranslate": false
     },
-    "Scroblrr": {
-      "shouldTranslate": false
-    },
-    "Scroblrr needs access to Apple Music to see what you're playing and scrobble it.": {
+    "Scrobblrr needs access to Apple Music to see what you're playing and scrobble it.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scroblrr necesita acceso a Apple Music para ver lo que estás escuchando y scrobblearlo."
+            "value": "Scrobblrr necesita acceso a Apple Music para ver lo que estás escuchando y scrobblearlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scroblrr a besoin d'accéder à Apple Music pour voir ce que vous écoutez et le scrobbler."
+            "value": "Scrobblrr a besoin d'accéder à Apple Music pour voir ce que vous écoutez et le scrobbler."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Scroblrr precisa de acesso ao Apple Music para ver o que você está ouvindo e fazer o scrobble."
+            "value": "O Scrobblrr precisa de acesso ao Apple Music para ver o que você está ouvindo e fazer o scrobble."
           }
         }
       }
@@ -2392,24 +2389,24 @@
         }
       }
     },
-    "Start Scroblrr automatically when you log in.": {
+    "Start Scrobblrr automatically when you log in.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniciar Scroblrr automáticamente al iniciar sesión."
+            "value": "Iniciar Scrobblrr automáticamente al iniciar sesión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lancer Scroblrr automatiquement à l'ouverture de session."
+            "value": "Lancer Scrobblrr automatiquement à l'ouverture de session."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniciar o Scroblrr automaticamente ao fazer login."
+            "value": "Iniciar o Scrobblrr automaticamente ao fazer login."
           }
         }
       }

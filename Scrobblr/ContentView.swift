@@ -95,7 +95,7 @@ struct RootView: View {
         ContentUnavailableView {
             Label("Apple Music Access Needed", systemImage: "music.note")
         } description: {
-            Text("Scroblrr needs access to Apple Music to see what you're playing and scrobble it.")
+            Text("Scrobblrr needs access to Apple Music to see what you're playing and scrobble it.")
         } actions: {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {

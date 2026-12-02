@@ -77,7 +77,7 @@ private struct GeneralSettingsView: View {
                     }
                 }
             } footer: {
-                Text("Start Scroblrr automatically when you log in.")
+                Text("Start Scrobblrr automatically when you log in.")
             }
 
             Section {

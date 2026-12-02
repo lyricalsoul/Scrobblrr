@@ -68,7 +68,7 @@ import Sentry
 
         #if os(macOS)
         MenuBarExtra(
-            "Scroblrr",
+            "Scrobblrr",
             systemImage: (manager.displayInfo != nil) ? "music.note" : "music.note.slash"
         ) {
             let scrobbler = manager.lastFM
@@ -93,7 +93,7 @@ import Sentry
                 Divider()
             }
 
-            Button("Open Scroblrr") {
+            Button("Open Scrobblrr") {
                 openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)
             }

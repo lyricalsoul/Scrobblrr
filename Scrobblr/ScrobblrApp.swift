@@ -26,6 +26,8 @@ import Sentry
             options.dsn = "https://dcb7bad1545563d59006da73925fa1d9@o1160503.ingest.us.sentry.io/4511828284276736"
             options.tracesSampleRate = 0
             options.enableLogs = true
+            // no showing third-party requests in sentry
+            options.failedRequestTargets = ["musicorum.cloud"]
         }
         SentrySDK.logger.info("App launched")
 

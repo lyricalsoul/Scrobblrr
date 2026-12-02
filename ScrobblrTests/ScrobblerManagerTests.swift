@@ -213,6 +213,52 @@ import SwiftData
         #expect(fake.scrobbled.last?.timestamp == Date(timeIntervalSince1970: 1_000_200))
     }
 
+    @Test func playerDropoutAfterScrobbleDoesNotScrobbleAgain() async {
+        let manager = make()
+        await play(manager, info(duration: 200))
+        #expect(await scheduled(1))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 1 })
+        tick(120)
+        await play(manager, nil)
+        tick(30)
+        await play(manager, info(duration: 200, elapsed: 150))
+        #expect(manager.current != nil)
+        #expect(sleeper.requested.count == 1)
+        #expect(fake.scrobbled.count == 1)
+    }
+
+    @Test func replayAfterDropoutStillScrobbles() async {
+        let manager = make()
+        await play(manager, info(duration: 200))
+        #expect(await scheduled(1))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 1 })
+        tick(200)
+        await play(manager, nil)
+        tick(10)
+        await play(manager, info(duration: 200, elapsed: 0))
+        #expect(await scheduled(2))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 2 })
+        #expect(fake.scrobbled.last?.timestamp == Date(timeIntervalSince1970: 1_000_210))
+    }
+
+    @Test func dropoutBeforeThresholdScrobblesOnce() async {
+        let manager = make()
+        await play(manager, info(duration: 200))
+        #expect(await scheduled(1))
+        tick(40)
+        await play(manager, nil)
+        tick(5)
+        await play(manager, info(duration: 200, elapsed: 45))
+        #expect(await scheduled(2))
+        #expect(sleeper.requested.last == .seconds(55))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 1 })
+        #expect(fake.scrobbled.first?.timestamp == Date(timeIntervalSince1970: 1_000_000))
+    }
+
     @Test func rewindWhilePausedScrobblesAgainOnResume() async {
         let manager = make()
         await play(manager, info(duration: 200))

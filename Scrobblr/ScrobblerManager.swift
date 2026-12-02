@@ -53,6 +53,7 @@ final class ScrobblerManager {
     @ObservationIgnored private var playGeneration = 0
     @ObservationIgnored private var pendingScrobble: Scrobble?
     @ObservationIgnored private var didScrobbleCurrent = false
+    @ObservationIgnored private var lastScrobbled: (id: String, start: Date, threshold: TimeInterval)?
     @ObservationIgnored private var scrobbleTask: Task<Void, Never>?
     @ObservationIgnored private var nowPlayingTask: Task<Void, Never>?
 
@@ -168,7 +169,7 @@ final class ScrobblerManager {
         case .newTrack:
             scrobbleTask?.cancel()
             playGeneration += 1
-            didScrobbleCurrent = false
+            didScrobbleCurrent = isSamePlay(info, at: date)
             let scrobble = await corrector.corrected(from: info, at: date)
             pendingScrobble = scrobble
             currentInfo = nil
@@ -197,6 +198,13 @@ final class ScrobblerManager {
             announceAndSchedule(info)
         }
         return true
+    }
+
+    /// a replay can only start after the previous play crossed its threshold, so anything earlier is the same play
+    private func isSamePlay(_ info: GenericPlaybackInfo, at date: Date) -> Bool {
+        guard let lastScrobbled, lastScrobbled.id == info.id else { return false }
+        let start = date.addingTimeInterval(-Double(info.elapsedTimeSeconds))
+        return start < lastScrobbled.start.addingTimeInterval(lastScrobbled.threshold)
     }
 
     private func refreshCorrections(at date: Date) async {
@@ -273,6 +281,7 @@ final class ScrobblerManager {
             Logger.playback.info("Threshold reached, pushing \(scrobble.artist, privacy: .public) — \(scrobble.track, privacy: .public)")
             // marked before the request so a pause/resume while it is in flight can't schedule a second one
             self.didScrobbleCurrent = true
+            self.lastScrobbled = (info.id, scrobble.timestamp, target)
             // unstructured so cancelling the schedule never cancels a request in flight
             await Task { await self.commit(scrobble) }.value
         }

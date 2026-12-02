@@ -112,9 +112,10 @@ final class LastFMScrobbler: Scrobbable {
         self.transport = transport
         self.epistolares = epistolares
         self.credentials = credentials
-        sessionKey = credentials.get(Self.sessionKeyKeychainAccount)
-        pushKey = credentials.get(Self.pushKeyKeychainAccount)
-        username = credentials.get(Self.usernameKeychainAccount)
+
+        _sessionKey = credentials.get(Self.sessionKeyKeychainAccount)
+        _pushKey = credentials.get(Self.pushKeyKeychainAccount)
+        _username = credentials.get(Self.usernameKeychainAccount)
 
         if sessionKey != nil, pushKey == nil {
             registerPresenceIfNeeded()

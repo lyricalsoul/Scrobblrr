@@ -37,6 +37,17 @@ import Foundation
         EpistolaresRecentTracks(page: 1, totalPages: 1, total: items.count, items: items)
     }
 
+    @Test func loadingCredentialsDoesNotWriteThemBack() {
+        let credentials = MemoryCredentials(Self.signedIn)
+        let writes = Locked<[String]>([])
+        let store = CredentialStore(get: { credentials.values[$0] }, set: { _, account in writes.value.append(account) })
+        let scrobbler = LastFMScrobbler(transport: transport, epistolares: epistolares, credentials: store)
+        #expect(scrobbler.isAuthenticated && scrobbler.username == "tester" && scrobbler.pushKey == "pk")
+        #expect(writes.value.isEmpty)
+        scrobbler.signOut()
+        #expect(Set(writes.value) == Set(Self.signedIn.keys))
+    }
+
     @Test func notAuthenticatedThrows() async {
         let scrobbler = make(MemoryCredentials())
         #expect(!scrobbler.isAuthenticated)

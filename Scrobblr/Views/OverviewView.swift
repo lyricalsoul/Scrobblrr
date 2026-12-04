@@ -12,6 +12,7 @@ import CachedAsyncImage
 struct OverviewView: View {
     let manager: ScrobblerManager
     @State private var correctionsTrack: GenericPlaybackInfo?
+    @State private var lovedOverride: (title: String, artist: String, loved: Bool)?
     @State private var history: RecentHistoryModel
     #if os(macOS)
     @State private var size = CGSize.zero
@@ -21,7 +22,7 @@ struct OverviewView: View {
 
     init(manager: ScrobblerManager) {
         self.manager = manager
-        _history = State(initialValue: RecentHistoryModel(username: { manager.lastFM.username }))
+        _history = State(initialValue: RecentHistoryModel(username: { manager.lastFM.username }, setLoved: { try await manager.lastFM.setLoved($0, artist: $1, track: $2) }))
     }
 
     var body: some View {
@@ -73,7 +74,9 @@ struct OverviewView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                HistorySections(model: history, inset: inset, onCorrect: correct)
+                HistorySections(model: history, inset: inset, onCorrect: correct) { entry in
+                    Task { await history.setLoved(!entry.loved, title: entry.title, artist: entry.artist) }
+                }
             }
             .frame(maxWidth: maxWidth)
             .frame(maxWidth: .infinity)
@@ -93,6 +96,20 @@ struct OverviewView: View {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
+    }
+
+    private func isLoved(_ track: GenericPlaybackInfo) -> Bool {
+        if let lovedOverride, lovedOverride.title == track.title, lovedOverride.artist == track.artist { return lovedOverride.loved }
+        return manager.displayTrackInfo?.track.userScrobbles?.loved ?? false
+    }
+
+    private func toggleLoved(_ track: GenericPlaybackInfo, loved: Bool) {
+        lovedOverride = (track.title, track.artist, loved)
+        Task {
+            if await !history.setLoved(loved, title: track.title, artist: track.artist) {
+                lovedOverride = (track.title, track.artist, !loved)
+            }
+        }
     }
 
     private func correct(_ entry: HistoryEntry) {
@@ -202,6 +219,18 @@ struct OverviewView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+
+                let loved = isLoved(track)
+                Button {
+                    toggleLoved(track, loved: !loved)
+                } label: {
+                    Image(systemName: loved ? "heart.fill" : "heart")
+                        .font(large ? .title2 : .title3)
+                        .foregroundStyle(loved ? AnyShapeStyle(.pink) : AnyShapeStyle(.secondary))
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(loved ? "Unlove" : "Love")
             }
         }
         .multilineTextAlignment(leading ? .leading : .center)

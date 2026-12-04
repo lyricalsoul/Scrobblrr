@@ -13,12 +13,11 @@ nonisolated struct HistoryEntry: Identifiable, Equatable, Sendable {
     let album: String?
     let coverURL: URL?
     let playedAt: Date
-    let loved: Bool
+    var loved: Bool
     let trackID, albumID, artistID: String?
 
     init?(_ item: EpistolaresRecentTracks.Item) {
         guard !item.nowPlaying, let playedAt = item.playedAt else { return nil }
-        // server ids are random for scrobbles it can't match, and those are also the only ones with zero plays
         let resolved = item.unresolved != true && (item.track.userScrobbles?.playCount ?? 0) > 0
         id = "\(Int(playedAt.timeIntervalSince1970))|\(item.track.name)|\(item.artist.name)"
         title = item.track.name

@@ -12,28 +12,29 @@ import os
 final class RecentHistoryModel {
     enum Failure: Equatable { case firstPage, nextPage }
 
-    // grouped once per change, not on every render
     private(set) var entries: [HistoryEntry] = [] { didSet { days = HistoryEntries.days(entries) } }
     private(set) var days: [HistoryDay] = []
     private(set) var failure: Failure?
     private(set) var isLoading = false
+    private(set) var loveFailed = false
     private(set) var page = 0
 
     var hasMore: Bool { page < totalPages }
 
     @ObservationIgnored private let api: any EpistolaresAPI
     @ObservationIgnored private let username: () -> String?
+    @ObservationIgnored private let lastFMSetLoved: (Bool, String, String) async throws -> Void
     @ObservationIgnored private let pageSize: Int
     @ObservationIgnored private var totalPages = 0
     @ObservationIgnored private var loadedUsername: String?
     @ObservationIgnored private var isLoadingMore = false
     @ObservationIgnored private var inFlight = 0
-    // bumped by refresh so a page that was already in flight can't land on the new list
     @ObservationIgnored private var generation = 0
 
-    init(api: any EpistolaresAPI = Epistolares(), username: @escaping () -> String?, pageSize: Int = 50) {
+    init(api: any EpistolaresAPI = Epistolares(), username: @escaping () -> String?, pageSize: Int = 50, setLoved: @escaping (Bool, String, String) async throws -> Void = { _, _, _ in }) {
         self.api = api
         self.username = username
+        self.lastFMSetLoved = setLoved
         self.pageSize = pageSize
     }
 
@@ -64,11 +65,29 @@ final class RecentHistoryModel {
         (page, totalPages) = (next, response.totalPages)
     }
 
-    // ponytail: only page 1 is merged, so more than a page of scrobbles between merges leaves a gap until a refresh
     func mergeLatest() async {
         let current = generation
         guard page > 0, let name = loadedUsername, let response = await fetch(page: 1, as: name, failure: nil), current == generation else { return }
         entries = HistoryEntries.merge(entries, response.items.compactMap(HistoryEntry.init))
+    }
+
+    @discardableResult
+    func setLoved(_ loved: Bool, title: String, artist: String) async -> Bool {
+        loveFailed = false
+        mark(title, artist, loved: loved)
+        do {
+            try await lastFMSetLoved(loved, artist, title)
+            return true
+        } catch {
+            Logger.scrobbler.error("Couldn't change loved state: \(error.localizedDescription, privacy: .public)")
+            mark(title, artist, loved: !loved)
+            loveFailed = true
+            return false
+        }
+    }
+
+    private func mark(_ title: String, _ artist: String, loved: Bool) {
+        entries = entries.map { var copy = $0; if copy.title == title && copy.artist == artist { copy.loved = loved }; return copy }
     }
 
     private func fetch(page: Int, as username: String, failure: Failure?) async -> EpistolaresRecentTracks? {

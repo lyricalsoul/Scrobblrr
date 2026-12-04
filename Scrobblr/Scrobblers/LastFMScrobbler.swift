@@ -198,6 +198,11 @@ final class LastFMScrobbler: Scrobbable {
         try await transport.scrobble(scrobble, sessionKey: sessionKey)
     }
 
+    func setLoved(_ loved: Bool, artist: String, track: String) async throws {
+        guard let sessionKey else { throw ScrobblerError.notAuthenticated }
+        try await transport.setLoved(loved, artist: artist, track: track, sessionKey: sessionKey)
+    }
+
     private func alreadyScrobbled(_ scrobble: Scrobble) async -> Bool {
         guard let username else { return false }
 

@@ -11,6 +11,7 @@ struct HistorySections: View {
     let model: RecentHistoryModel
     var inset: CGFloat = 0
     let onCorrect: (HistoryEntry) -> Void
+    var onLove: (HistoryEntry) -> Void = { _ in }
     @Environment(\.openInfo) private var openInfo
     @Namespace private var glass
 
@@ -68,6 +69,7 @@ struct HistorySections: View {
         if let id = entry.artistID {
             Button("Go to Artist", systemImage: "music.mic") { openInfo?(.artist(id: id, name: entry.artist)) }
         }
+        Button(entry.loved ? "Unlove" : "Love", systemImage: entry.loved ? "heart.slash" : "heart") { onLove(entry) }
         Divider()
         Button("Add Correction", systemImage: "pencil") { onCorrect(entry) }
     }

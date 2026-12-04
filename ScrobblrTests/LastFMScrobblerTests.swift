@@ -56,6 +56,19 @@ import Foundation
         #expect(transport.state.value.nowPlaying.isEmpty && transport.state.value.scrobbled.isEmpty)
     }
 
+    @Test func setLovedForwardsTrackAndSession() async throws {
+        try await make().setLoved(true, artist: "Artist", track: "Song")
+        try await make().setLoved(false, artist: "Artist", track: "Song")
+        #expect(transport.state.value.loved.map(\.loved) == [true, false])
+        #expect(transport.state.value.loved.first?.artist == "Artist" && transport.state.value.loved.first?.track == "Song")
+        #expect(transport.state.value.loved.first?.sessionKey == "sk")
+    }
+
+    @Test func setLovedNeedsSignIn() async {
+        await #expect(throws: ScrobblerError.notAuthenticated) { try await make(MemoryCredentials()).setLoved(true, artist: "A", track: "T") }
+        #expect(transport.state.value.loved.isEmpty)
+    }
+
     @Test func updateNowPlayingForwardsFields() async throws {
         try await make().updateNowPlaying(Self.scrobble())
         let call = try #require(transport.state.value.nowPlaying.first)

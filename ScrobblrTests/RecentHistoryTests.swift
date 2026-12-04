@@ -213,6 +213,30 @@ func historyItem(_ title: String = "Song", artist: String = "Artist", at seconds
         #expect(history.page == 2)
     }
 
+    @Test func setLovedFlipsEveryPlayOfTheTrack() async {
+        let api = FakeEpistolares()
+        api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 3), historyItem("b", at: 2), historyItem("a", at: 1)]) }
+        let calls = Locked<[Bool]>([])
+        let history = RecentHistoryModel(api: api, username: { "u" }, setLoved: { loved, _, _ in calls.value.append(loved) })
+        await history.refresh()
+        let first = try! #require(history.entries.first)
+        #expect(await history.setLoved(true, title: first.title, artist: first.artist))
+        #expect(history.entries.map(\.loved) == [true, false, true])
+        #expect(history.days.flatMap(\.entries).map(\.loved) == [true, false, true])
+        #expect(calls.value == [true])
+    }
+
+    @Test func setLovedRevertsWhenLastFMFails() async {
+        let api = FakeEpistolares()
+        api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 1)]) }
+        let history = RecentHistoryModel(api: api, username: { "u" }, setLoved: { _, _, _ in throw URLError(.notConnectedToInternet) })
+        await history.refresh()
+        let entry = try! #require(history.entries.first)
+        #expect(await !history.setLoved(true, title: entry.title, artist: entry.artist))
+        #expect(history.entries.first?.loved == false)
+        #expect(history.loveFailed)
+    }
+
     @Test func daysFollowEntries() async {
         let api = FakeEpistolares()
         api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("b", at: 2), historyItem("a", at: 1)]) }

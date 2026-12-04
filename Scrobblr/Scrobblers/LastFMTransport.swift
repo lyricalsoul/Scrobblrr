@@ -12,6 +12,7 @@ nonisolated protocol LastFMTransport: Sendable {
     func session(token: String) async throws -> (key: String, name: String)
     func updateNowPlaying(_ scrobble: Scrobble, sessionKey: String) async throws
     func scrobble(_ scrobble: Scrobble, sessionKey: String) async throws
+    func setLoved(_ loved: Bool, artist: String, track: String, sessionKey: String) async throws
 }
 
 nonisolated struct LiveLastFMTransport: LastFMTransport, @unchecked Sendable {
@@ -41,5 +42,14 @@ nonisolated struct LiveLastFMTransport: LastFMTransport, @unchecked Sendable {
             duration: scrobble.durationSeconds.flatMap { UInt(exactly: $0) }
         ))
         _ = try await client.Track.scrobble(params: params, sessionKey: sessionKey)
+    }
+
+    func setLoved(_ loved: Bool, artist: String, track: String, sessionKey: String) async throws {
+        let params = TrackParams(track: track, artist: artist)
+        if loved {
+            try await client.Track.love(params: params, sessionKey: sessionKey)
+        } else {
+            try await client.Track.unlove(params: params, sessionKey: sessionKey)
+        }
     }
 }

@@ -32,6 +32,8 @@ nonisolated final class FakeLastFMTransport: LastFMTransport {
         var tokens: [String] = []
         var nowPlaying: [(scrobble: Scrobble, sessionKey: String)] = []
         var scrobbled: [(scrobble: Scrobble, sessionKey: String)] = []
+        var loved: [(loved: Bool, artist: String, track: String, sessionKey: String)] = []
+        var loveError: Error?
     }
 
     let state = Locked(State())
@@ -53,6 +55,11 @@ nonisolated final class FakeLastFMTransport: LastFMTransport {
         let current = state.mutate { $0.scrobbled.append((scrobble, sessionKey)); return $0 }
         await current.gate?()
         if let error = current.scrobbleError { throw error }
+    }
+
+    func setLoved(_ loved: Bool, artist: String, track: String, sessionKey: String) async throws {
+        let current = state.mutate { $0.loved.append((loved, artist, track, sessionKey)); return $0 }
+        if let error = current.loveError { throw error }
     }
 }
 

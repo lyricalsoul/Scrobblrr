@@ -153,6 +153,21 @@ import SwiftData
         sleeper.advance()
         #expect(await waitUntil { fake.scrobbled.count == 1 })
         #expect(fake.nowPlaying.count == 2)
+        #expect(fake.scrobbled.first?.timestamp == Date(timeIntervalSince1970: 1_000_300))
+    }
+
+    @Test func pauseAfterScrobbleKeepsOriginalTimestamp() async {
+        let manager = make()
+        await play(manager, info(duration: 200))
+        #expect(await scheduled(1))
+        sleeper.advance()
+        #expect(await waitUntil { fake.scrobbled.count == 1 })
+        tick(150)
+        await play(manager, info(duration: 200, elapsed: 150, playing: false))
+        tick(3600)
+        await play(manager, info(duration: 200, elapsed: 150))
+        #expect(sleeper.requested.count == 1)
+        #expect(fake.scrobbled.map(\.timestamp) == [Date(timeIntervalSince1970: 1_000_000)])
     }
 
     @Test func slowCorrectionKeepsEventTimestamp() async {

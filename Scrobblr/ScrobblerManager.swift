@@ -184,7 +184,11 @@ final class ScrobblerManager {
             current = current?.withPlaying(info.isPlaying)
             rawCurrent = rawCurrent?.withPlaying(info.isPlaying)
             scrobbleTask?.cancel()
-            if info.isPlaying, !didScrobbleCurrent { announceAndSchedule(info) }
+            if info.isPlaying, !didScrobbleCurrent {
+                // the pause doesn't count as listening, so the play is dated as if it started this long before resuming
+                movePendingStart(to: date, elapsed: info.elapsedTimeSeconds)
+                announceAndSchedule(info)
+            }
         case .seeked:
             scheduleCommit(for: info)
         case .restarted:
@@ -193,11 +197,15 @@ final class ScrobblerManager {
             rawCurrent = rawCurrent?.withPlaying(true)
             playGeneration += 1
             didScrobbleCurrent = false
-            let timestamp = date.addingTimeInterval(-Double(info.elapsedTimeSeconds))
-            pendingScrobble = pendingScrobble.map { Scrobble(artist: $0.artist, track: $0.track, album: $0.album, durationSeconds: $0.durationSeconds, timestamp: timestamp) }
+            movePendingStart(to: date, elapsed: info.elapsedTimeSeconds)
             announceAndSchedule(info)
         }
         return true
+    }
+
+    private func movePendingStart(to date: Date, elapsed: Int) {
+        let timestamp = date.addingTimeInterval(-Double(elapsed))
+        pendingScrobble = pendingScrobble.map { Scrobble(artist: $0.artist, track: $0.track, album: $0.album, durationSeconds: $0.durationSeconds, timestamp: timestamp) }
     }
 
     /// a replay can only start after the previous play crossed its threshold, so anything earlier is the same play

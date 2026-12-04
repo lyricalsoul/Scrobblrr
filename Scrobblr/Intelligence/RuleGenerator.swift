@@ -98,7 +98,6 @@ enum RuleGenerator {
     static func pattern(for kind: RuleKind, keywords: [String]) -> String? {
         let cleaned = cleanedKeywords(keywords)
         guard !cleaned.isEmpty else { return nil }
-        // swift regex has no lookbehind, so words are bounded by a leading \b and a trailing (?!\w)
         let escaped = cleaned.map { keyword in
             let first = keyword.first!
             return ((first.isLetter || first.isNumber) && !isCJK(first) ? #"\b"# : "") + NSRegularExpression.escapedPattern(for: keyword)
@@ -106,7 +105,6 @@ enum RuleGenerator {
         let bounded = "(?:" + zip(cleaned, escaped).map { isCJK($0.last!) ? $1 : $1 + #"(?!\w)"# }.joined(separator: "|") + ")"
         switch kind {
         case .removeTag:
-            // no trailing boundary so "remaster" still matches "Remastered"
             return Correction.trailingNoisePattern("(?:" + escaped.joined(separator: "|") + ")", opening: #"\(\[（【"#, closing: #"\)\]）】"#)
         case .removeFromWordToEnd:
             return #"\s*(?:-\s*)?[\(\[]?"# + bounded + ".*$"
@@ -115,7 +113,6 @@ enum RuleGenerator {
         }
     }
 
-    // ponytail: cjk titles have no spaces between words, so keywords get no boundary on a cjk edge; anything from the cjk radicals block up counts
     private static func isCJK(_ character: Character) -> Bool {
         (character.isLetter || character.isNumber) && character.unicodeScalars.first!.value >= 0x2E80
     }
@@ -187,7 +184,6 @@ final class RuleAssistantModel {
             if firstResult.report.passed { return .result(firstResult) }
 
             let feedback = RuleValidator.feedback(firstResult.report.failures)
-            // a failed retry keeps the first rule, which already compiled and was tested
             guard !Task.isCancelled, let second = try? await Self.withTimeout(timeout, { try await session(feedback) }) else { return .failed(firstResult) }
             guard let secondResult = Self.result(for: second, example: example) else { return .failed(firstResult) }
             return secondResult.report.passed ? .result(secondResult) : .failed(secondResult)
@@ -211,7 +207,6 @@ final class RuleAssistantModel {
         return RuleResult(form: form, explanation: proposal.explanation, example: example, report: report)
     }
 
-    // ponytail: the group still waits for work that ignores cancellation, the model and Task.sleep both honor it
     nonisolated private static func withTimeout<T: Sendable>(_ timeout: Duration, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
         try await withThrowingTaskGroup(of: T.self) { group in
             group.addTask { try await work() }

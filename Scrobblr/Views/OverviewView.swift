@@ -60,12 +60,11 @@ struct OverviewView: View {
                 }
             }
         }
-        // only the wide layout depends on size, so collapsing the title mid-scroll doesn't re-render the page
         .onGeometryChange(for: CGFloat?.self) { InfoMetrics.isWide($0.size) ? InfoMetrics.macCoverSide(for: $0.size) : nil } action: { wideCoverSide = $0 }
         #endif
     }
 
-    // a native list, because a lazy stack re-measures rows and leaves the large title expanded over the content
+    // lazy stacks leave the large title expanded over the content
     private func historyList(inset: CGFloat, maxWidth: CGFloat = .infinity, @ViewBuilder top: () -> some View) -> some View {
         GlassEffectContainer {
         List {
@@ -87,7 +86,6 @@ struct OverviewView: View {
         }
     }
 
-    // hstacks instead of labels, a list restyles labels with a fixed icon column
     private var nothingPlaying: some View {
         HStack(spacing: 6) {
             Image(systemName: "music.note")

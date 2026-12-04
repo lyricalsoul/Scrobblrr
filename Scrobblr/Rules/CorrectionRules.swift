@@ -40,7 +40,6 @@ enum CorrectionRules {
     static func apply(_ rules: [Correction], to value: String) -> CorrectedEntity {
         var result = value.trimmingCharacters(in: .whitespaces)
         var matchedTitle: String?
-        // a rule that doesn't shorten the title runs once, so every pass shrinks it or spends a rule and the loop ends
         var spent = Set<Int>()
 
         var strippedSomething = true

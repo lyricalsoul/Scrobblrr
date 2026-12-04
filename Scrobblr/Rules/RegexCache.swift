@@ -28,7 +28,6 @@ nonisolated final class RegexCache: @unchecked Sendable {
         lock.withLock {
             if let cached = cache[pattern] { return cached }
             compiled += 1
-            // ponytail: the editor compiles every keystroke, so the cache just resets when full
             if cache.count >= Self.limit { cache.removeAll() }
             let regex = try? Regex(pattern).ignoresCase()
             cache[pattern] = .some(regex)

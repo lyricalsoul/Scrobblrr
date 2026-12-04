@@ -80,7 +80,6 @@ extension Correction {
         ("Remove - Single Suffix", "\\bsingle\\b", [.album]),
     ]
 
-    // the defaults stay ascii-only so seeded patterns keep matching what's already stored
     static func trailingNoisePattern(_ keyword: String, opening: String = "\\(\\[", closing: String = "\\)\\]") -> String {
         "\\s*(?:[\(opening)][^\(closing)]*\(keyword)[^\(closing)]*[\(closing)]|\\s+-\\s+[^-]*\(keyword)[^-]*)\\s*$"
     }

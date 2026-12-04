@@ -170,7 +170,6 @@ private final class FakeSession: Sendable {
         let fake = FakeSession([.slow, .proposal(good)])
         let model = RuleAssistantModel { { try await fake.respond($0) } }
         model.generate(description: "Remove acoustic", example: "Song (Live)")
-        // the first request has to take the slow reply, or the two race for it
         let deadline = Date.now.addingTimeInterval(2)
         while fake.prompts.isEmpty, Date.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
         model.generate(description: "Remove live", example: "Song (Live)")

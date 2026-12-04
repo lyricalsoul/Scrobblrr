@@ -21,7 +21,6 @@ struct HistorySections: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .historyRow(inset: inset, bottom: 10)
-            // one row per track so long-press picks a single track; each row draws its slice of the card
             ForEach(day.entries) { entry in
                 let isFirst = entry.id == day.entries.first?.id
                 let isLast = entry.id == day.entries.last?.id

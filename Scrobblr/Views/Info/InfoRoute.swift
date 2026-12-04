@@ -44,11 +44,9 @@ extension View {
 }
 
 extension EnvironmentValues {
-    // pushes onto the enclosing stack's path; links use it because a list row fires every navigation link it holds
     @Entry var openInfo: ((InfoRoute) -> Void)? = nil
 }
 
-/// a navigation stack whose info pages are all pushed through one path, from taps, menus and links alike
 struct InfoNavigationStack<Content: View>: View {
     let manager: ScrobblerManager
     @ViewBuilder let content: () -> Content

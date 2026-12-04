@@ -187,7 +187,6 @@ final class ScrobblerManager {
             rawCurrent = rawCurrent?.withPlaying(info.isPlaying)
             scrobbleTask?.cancel()
             if info.isPlaying, !didScrobbleCurrent {
-                // the pause doesn't count as listening, so the play is dated as if it started this long before resuming
                 movePendingStart(to: date, elapsed: info.elapsedTimeSeconds)
                 announceAndSchedule(info)
             }

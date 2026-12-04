@@ -44,7 +44,6 @@ enum RuleValidator {
         var titles: [(String, TitleCheck.Role, TitleOutcome)] = [(example, .example, exampleOutcome)]
         titles += matchingTitles.map { ($0, .matching, form.outcome(for: $0)) }
 
-        // a "should stay the same" title that contains a keyword is a bad test, so the corrected example stands in
         let lowered = unchangedTitle.lowercased()
         let containsKeyword = RuleGenerator.cleanedKeywords(keywords).contains { lowered.contains($0.lowercased()) }
         if !containsKeyword {

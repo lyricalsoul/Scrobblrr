@@ -30,13 +30,13 @@ struct HistorySections: View {
                     HistoryRow(entry: entry)
                         .infoLink(entry.trackID.map { .track(id: $0, name: entry.title) })
                 }
-                // the union stretches one row's shape over the whole day, so every row gets the full card shape
-                .glassEffect(.regular, in: .rect(cornerRadius: 14))
-                .glassEffectUnion(id: day.day, namespace: glass)
                 #if os(iOS)
                 .contentShape(.contextMenuPreview, shape)
                 #endif
+                // must come before the glass or it never fires
                 .contextMenu { menu(for: entry) }
+                .glassEffect(.regular, in: .rect(cornerRadius: 14))
+                .glassEffectUnion(id: day.day, namespace: glass)
                 .historyRow(inset: inset, bottom: isLast ? 24 : 0)
             }
         }

@@ -85,7 +85,7 @@ import Sentry
 
             if settings.showNowPlayingInMenu {
                 if let device = manager.displayDeviceName {
-                    Text("\(manager.displayInfo?.displayName ?? "No playback detected") · \(device)")
+                    Text("\(manager.displayInfo?.displayName ?? "No playback detected") · \(manager.displayInfo?.isPlaying == false ? "Paused on \(device)" : device)")
                 } else {
                     Text(manager.displayInfo?.displayName ?? "No playback detected")
                 }

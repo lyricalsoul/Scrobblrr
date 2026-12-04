@@ -153,10 +153,12 @@ final class PresenceCoordinator {
 
     private func update() {
         guard settings.crossDevicePresenceEnabled, isLocalIdle || coverURL != nil else { return }
-        let key = readyToBroadcast.map(BroadcastKey.init)
+        // paused tracks are pushed too so the mac can show them as paused
+        let info = coverURL.flatMap { current?.withCoverURL($0) }
+        let key = info.map(BroadcastKey.init)
         guard key != last else { return }
         last = key
-        lastFM.pushPresence(readyToBroadcast, device: "ios")
+        lastFM.pushPresence(info, device: "ios")
     }
     #endif
 }

@@ -73,7 +73,10 @@ struct OverviewView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     if let device = manager.displayDeviceName {
-                        Label("Playing on \(device)", systemImage: "iphone")
+                        HStack(spacing: 4) {
+                            Image(systemName: track.isPlaying ? "iphone" : "pause.fill")
+                            Text(track.isPlaying ? "Playing on \(device)" : "Paused on \(device)")
+                        }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -127,6 +130,16 @@ struct OverviewView: View {
 
     private func header(for track: GenericPlaybackInfo, leading: Bool = InfoMetrics.titleAlignment == .leading, large: Bool = false) -> some View {
         VStack(alignment: leading ? .leading : .center, spacing: 4) {
+            #if os(iOS)
+            if !track.isPlaying {
+                HStack(spacing: 4) {
+                    Image(systemName: "pause.fill")
+                    Text("Paused")
+                }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            #endif
             Text(track.title)
                 .font((large ? Font.largeTitle : .title).weight(.bold))
                 .lineLimit(2)

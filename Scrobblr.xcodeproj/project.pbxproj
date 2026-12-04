@@ -7,40 +7,44 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B1000000000000000000AA01 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA01 /* TestSupport.swift */; };
+		12C7480234F6470E88DBA2A1 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 24BE065040F145C799426E1D /* Sentry */; };
+		333C5C4C59C1652F7650E4CA /* CachedArtistTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D2654900A82B1B94EDC19A /* CachedArtistTests.swift */; };
+		3CBF970FD820D897D796764E /* RuleValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1D89A934CDDFE1C4B899AD /* RuleValidatorTests.swift */; };
+		3CE04BBC5E6E7D9BCDA8656D /* CorrectionFormTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD2DCD1218E1E7C5A6F53A4 /* CorrectionFormTests.swift */; };
+		76617CAEA862F47233803C97 /* RuleGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45114B1A2CA0B8CB9F50FB62 /* RuleGeneratorTests.swift */; };
+		791AFE8C708AB65F5DB3EC54 /* SwiftRPC in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = CC592B3E16E22F17F2B669E9 /* SwiftRPC */; };
+		7BA7894F12B0AF9EDF25B86A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = B9016148299920E9BF761FEE /* Sparkle */; };
+		B1000000000000000000AA01 /* Support/TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA01 /* Support/TestSupport.swift */; };
+		B1000000000000000000AA02 /* Support/TestSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA02 /* Support/TestSupportTests.swift */; };
 		B1000000000000000000AA03 /* GenericPlaybackInfoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA03 /* GenericPlaybackInfoTests.swift */; };
 		B1000000000000000000AA04 /* AppModelContainerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA04 /* AppModelContainerTests.swift */; };
-		B1000000000000000000AA02 /* TestSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA02 /* TestSupportTests.swift */; };
 		B1000000000000000000AA09 /* RegexCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA09 /* RegexCacheTests.swift */; };
-		B1000000000000000000AA20 /* DittoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA20 /* DittoTests.swift */; };
-		B1000000000000000000AA21 /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA21 /* KeychainTests.swift */; };
-		B1000000000000000000AA11 /* EpistolaresTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA11 /* EpistolaresTests.swift */; };
-		B1000000000000000000AA10 /* ScrobbleCorrectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA10 /* ScrobbleCorrectorTests.swift */; };
 		B1000000000000000000AA0A /* AutoCorrectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA0A /* AutoCorrectorTests.swift */; };
-		B1000000000000000000AA14 /* FakeLastFMTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA14 /* FakeLastFMTransport.swift */; };
+		B1000000000000000000AA10 /* ScrobbleCorrectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA10 /* ScrobbleCorrectorTests.swift */; };
+		B1000000000000000000AA11 /* EpistolaresTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA11 /* EpistolaresTests.swift */; };
+		B1000000000000000000AA12 /* LastFMScrobblerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA12 /* LastFMScrobblerTests.swift */; };
 		B1000000000000000000AA13 /* ScrobbleQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA13 /* ScrobbleQueueTests.swift */; };
+		B1000000000000000000AA14 /* Support/FakeLastFMTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA14 /* Support/FakeLastFMTransport.swift */; };
 		B1000000000000000000AA15 /* PlaybackTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA15 /* PlaybackTrackerTests.swift */; };
 		B1000000000000000000AA16 /* ScrobblerManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA16 /* ScrobblerManagerTests.swift */; };
 		B1000000000000000000AA17 /* ScrobblingEndToEndTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA17 /* ScrobblingEndToEndTests.swift */; };
 		B1000000000000000000AA18 /* PresenceCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA18 /* PresenceCoordinatorTests.swift */; };
-		B1000000000000000000AA1A /* RemotePresenceClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1A /* RemotePresenceClientTests.swift */; };
 		B1000000000000000000AA19 /* BackoffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA19 /* BackoffTests.swift */; };
-		B1000000000000000000AA1C /* MediaModelIOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1C /* MediaModelIOSTests.swift */; };
+		B1000000000000000000AA1A /* RemotePresenceClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1A /* RemotePresenceClientTests.swift */; };
 		B1000000000000000000AA1B /* StaleEntryMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1B /* StaleEntryMonitorTests.swift */; };
-		B1000000000000000000AA12 /* LastFMScrobblerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA12 /* LastFMScrobblerTests.swift */; };
-		333C5C4C59C1652F7650E4CA /* CachedArtistTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D2654900A82B1B94EDC19A /* CachedArtistTests.swift */; };
-		791AFE8C708AB65F5DB3EC54 /* SwiftRPC in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = CC592B3E16E22F17F2B669E9 /* SwiftRPC */; };
-		7BA7894F12B0AF9EDF25B86A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = B9016148299920E9BF761FEE /* Sparkle */; };
+		B1000000000000000000AA1C /* MediaModelIOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1C /* MediaModelIOSTests.swift */; };
+		B1000000000000000000AA20 /* DittoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA20 /* DittoTests.swift */; };
+		B1000000000000000000AA21 /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA21 /* KeychainTests.swift */; };
 		C62AA8C3F5DB5C6DC0ADE277 /* CorrectionRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F47B286EA474F5F83CC474 /* CorrectionRulesTests.swift */; };
 		D523E9982FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D523E9972FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D523E99B2FF3507A00E41B9C /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D57D8BF92FF333D500CAB313 /* Messages.framework */; };
 		D561310E2FE4C5A9005C1B3B /* MediaRemoteAdapter in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D5962ABF2FE4BF9B00E4D3B4 /* MediaRemoteAdapter */; };
-		D561318E2FE4D405005C1B3B /* SlayZ.icon in Resources */ = {isa = PBXBuildFile; fileRef = D561318D2FE4D405005C1B3B /* SlayZ.icon */; };
+		D561318E2FE4D405005C1B3B /* Scrobblrr.icon in Resources */ = {isa = PBXBuildFile; fileRef = D561318D2FE4D405005C1B3B /* Scrobblrr.icon */; };
 		D57D8BD62FF3117500CAB313 /* CachedAsyncImage in Frameworks */ = {isa = PBXBuildFile; productRef = D57D8BD52FF3117500CAB313 /* CachedAsyncImage */; };
 		D5962ABD2FE4BF7F00E4D3B4 /* LastFM in Frameworks */ = {isa = PBXBuildFile; productRef = D5962ABC2FE4BF7F00E4D3B4 /* LastFM */; };
 		D5962AC12FE4BFA500E4D3B4 /* MediaRemoteAdapter in Embed Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D5962ABF2FE4BF9B00E4D3B4 /* MediaRemoteAdapter */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		EE780DC2C5A8F5DFC44EF320 /* RecentHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE5A011DF36DF01BBBDBABB /* RecentHistoryTests.swift */; };
 		F4F71495B0F9A1938CDB1ADB /* CorrectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA7375CB522B99642D6306E0 /* CorrectionTests.swift */; };
-		12C7480234F6470E88DBA2A1 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 24BE065040F145C799426E1D /* Sentry */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,7 +52,7 @@
 			isa = PBXContainerItemProxy;
 			containerPortal = 000000000000000000000000 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 100000000;
+			remoteGlobalIDString = 000000000000000100000000;
 			remoteInfo = Scrobblr;
 		};
 		D523E9992FF3507A00E41B9C /* PBXContainerItemProxy */ = {
@@ -90,35 +94,39 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A1000000000000000000AA01 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/TestSupport.swift; sourceTree = "<group>"; };
+		000000000000000000000120 /* Scrobblr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblr.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		21D2654900A82B1B94EDC19A /* CachedArtistTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedArtistTests.swift; sourceTree = "<group>"; };
+		45114B1A2CA0B8CB9F50FB62 /* RuleGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleGeneratorTests.swift; sourceTree = "<group>"; };
+		46F47B286EA474F5F83CC474 /* CorrectionRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionRulesTests.swift; sourceTree = "<group>"; };
+		5BE99EB6AB3AA8D518458B9F /* ScrobblrTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScrobblrTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000AA01 /* Support/TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/TestSupport.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA02 /* Support/TestSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/TestSupportTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA03 /* GenericPlaybackInfoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericPlaybackInfoTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA04 /* AppModelContainerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelContainerTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA02 /* TestSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/TestSupportTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA09 /* RegexCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegexCacheTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA20 /* DittoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DittoTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA21 /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA11 /* EpistolaresTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EpistolaresTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA10 /* ScrobbleCorrectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbleCorrectorTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA0A /* AutoCorrectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCorrectorTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA14 /* FakeLastFMTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/FakeLastFMTransport.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA10 /* ScrobbleCorrectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbleCorrectorTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA11 /* EpistolaresTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EpistolaresTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA12 /* LastFMScrobblerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMScrobblerTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA13 /* ScrobbleQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbleQueueTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA14 /* Support/FakeLastFMTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/FakeLastFMTransport.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA15 /* PlaybackTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackTrackerTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA16 /* ScrobblerManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobblerManagerTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA17 /* ScrobblingEndToEndTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobblingEndToEndTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA18 /* PresenceCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresenceCoordinatorTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA1A /* RemotePresenceClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePresenceClientTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA19 /* BackoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackoffTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA1C /* MediaModelIOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaModelIOSTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA1A /* RemotePresenceClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePresenceClientTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA1B /* StaleEntryMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaleEntryMonitorTests.swift; sourceTree = "<group>"; };
-		A1000000000000000000AA12 /* LastFMScrobblerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMScrobblerTests.swift; sourceTree = "<group>"; };
-		000000000000000000000120 /* Scrobblr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblr.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		21D2654900A82B1B94EDC19A /* CachedArtistTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedArtistTests.swift; sourceTree = "<group>"; };
-		46F47B286EA474F5F83CC474 /* CorrectionRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionRulesTests.swift; sourceTree = "<group>"; };
-		5BE99EB6AB3AA8D518458B9F /* ScrobblrTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScrobblrTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000AA1C /* MediaModelIOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaModelIOSTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA20 /* DittoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DittoTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AA21 /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
+		ABD2DCD1218E1E7C5A6F53A4 /* CorrectionFormTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionFormTests.swift; sourceTree = "<group>"; };
+		AC1D89A934CDDFE1C4B899AD /* RuleValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleValidatorTests.swift; sourceTree = "<group>"; };
+		BFE5A011DF36DF01BBBDBABB /* RecentHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentHistoryTests.swift; sourceTree = "<group>"; };
 		CA7375CB522B99642D6306E0 /* CorrectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionTests.swift; sourceTree = "<group>"; };
 		D523E9972FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Scrobblrr for iMessage MessagesExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D5298E512FF37E0C00F440F8 /* Scrobblrr for iMessage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Scrobblrr for iMessage.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		D561318D2FE4D405005C1B3B /* SlayZ.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = SlayZ.icon; sourceTree = "<group>"; };
+		D561318D2FE4D405005C1B3B /* Scrobblrr.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Scrobblrr.icon; sourceTree = "<group>"; };
 		D57D8BF92FF333D500CAB313 /* Messages.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Messages.framework; path = Library/Frameworks/Messages.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
@@ -134,33 +142,19 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Platforms/iOS/SilentAudioKeeper.swift,
 			);
 			platformFiltersByRelativePath = {
-				silence.mp3 = (
-					ios,
-				);
+				silence.mp3 = (ios, );
 			};
 			target = 000000000000000100000000 /* Scrobblr */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		D5503893300558BA0093B18F /* Exceptions for "Scrobblr" folder in "Compile Sources" phase from "Scrobblr" target */ = {
-			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
-			buildPhase = 000000000000000120000000 /* Sources */;
-			membershipExceptions = (
-				Platforms/iOS/SilentAudioKeeper.swift,
-			);
-		};
-/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		000000000000000000000010 /* Scrobblr */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				D55855A42FE3405200A7E05B /* Exceptions for "Scrobblr" folder in "Scrobblr" target */,
-				D5503893300558BA0093B18F /* Exceptions for "Scrobblr" folder in "Compile Sources" phase from "Scrobblr" target */,
 			);
 			path = Scrobblr;
 			sourceTree = "<group>";
@@ -220,7 +214,7 @@
 				D523E99C2FF3507A00E41B9C /* Scrobblrr iMessage Extension */,
 				D5962AD22FE4C56800E4D3B4 /* Frameworks */,
 				000000000000000000000020 /* Products */,
-				D561318D2FE4D405005C1B3B /* SlayZ.icon */,
+				D561318D2FE4D405005C1B3B /* Scrobblrr.icon */,
 				1A6EFC4FF9C6C2C408848A35 /* ScrobblrTests */,
 				D5DDC31F2FF367D600191C16 /* Recovered References */,
 			);
@@ -247,7 +241,7 @@
 				A1000000000000000000AA11 /* EpistolaresTests.swift */,
 				A1000000000000000000AA10 /* ScrobbleCorrectorTests.swift */,
 				A1000000000000000000AA0A /* AutoCorrectorTests.swift */,
-				A1000000000000000000AA14 /* FakeLastFMTransport.swift */,
+				A1000000000000000000AA14 /* Support/FakeLastFMTransport.swift */,
 				A1000000000000000000AA13 /* ScrobbleQueueTests.swift */,
 				A1000000000000000000AA15 /* PlaybackTrackerTests.swift */,
 				A1000000000000000000AA16 /* ScrobblerManagerTests.swift */,
@@ -260,8 +254,12 @@
 				A1000000000000000000AA12 /* LastFMScrobblerTests.swift */,
 				21D2654900A82B1B94EDC19A /* CachedArtistTests.swift */,
 				CA7375CB522B99642D6306E0 /* CorrectionTests.swift */,
-				A1000000000000000000AA01 /* TestSupport.swift */,
-				A1000000000000000000AA02 /* TestSupportTests.swift */,
+				AC1D89A934CDDFE1C4B899AD /* RuleValidatorTests.swift */,
+				45114B1A2CA0B8CB9F50FB62 /* RuleGeneratorTests.swift */,
+				ABD2DCD1218E1E7C5A6F53A4 /* CorrectionFormTests.swift */,
+				BFE5A011DF36DF01BBBDBABB /* RecentHistoryTests.swift */,
+				A1000000000000000000AA01 /* Support/TestSupport.swift */,
+				A1000000000000000000AA02 /* Support/TestSupportTests.swift */,
 				A1000000000000000000AA03 /* GenericPlaybackInfoTests.swift */,
 				A1000000000000000000AA04 /* AppModelContainerTests.swift */,
 			);
@@ -438,7 +436,7 @@
 		000000000000000140000000 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				D561318E2FE4D405005C1B3B /* SlayZ.icon in Resources */,
+				D561318E2FE4D405005C1B3B /* Scrobblrr.icon in Resources */,
 			);
 		};
 		D523E98D2FF3507800E41B9C /* Resources */ = {
@@ -452,6 +450,32 @@
 			);
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		54B12D3C4CEF470D88EF5B56 /* Upload Debug Symbols to Sentry */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+			);
+			name = "Upload Debug Symbols to Sentry";
+			shellPath = /bin/sh;
+			shellScript = (
+				"# This script is responsible for uploading debug symbols and source context for Sentry.",
+				"if which sentry-cli >/dev/null; then",
+				"  export SENTRY_ORG=lyricalsoul",
+				"  export SENTRY_PROJECT=scrobblrr",
+				"  ERROR=$(sentry-cli debug-files upload --include-sources \"$DWARF_DSYM_FOLDER_PATH\" 2>&1 >/dev/null)",
+				"  if [ ! $? -eq 0 ]; then",
+				"    echo \"warning: sentry-cli - $ERROR\"",
+				"  fi",
+				"else",
+				"  echo \"warning: sentry-cli not installed, download from https://github.com/getsentry/sentry-cli/releases\"",
+				"fi",
+				"",
+			);
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		000000000000000120000000 /* Sources */ = {
@@ -469,7 +493,7 @@
 				B1000000000000000000AA11 /* EpistolaresTests.swift in Sources */,
 				B1000000000000000000AA10 /* ScrobbleCorrectorTests.swift in Sources */,
 				B1000000000000000000AA0A /* AutoCorrectorTests.swift in Sources */,
-				B1000000000000000000AA14 /* FakeLastFMTransport.swift in Sources */,
+				B1000000000000000000AA14 /* Support/FakeLastFMTransport.swift in Sources */,
 				B1000000000000000000AA13 /* ScrobbleQueueTests.swift in Sources */,
 				B1000000000000000000AA15 /* PlaybackTrackerTests.swift in Sources */,
 				B1000000000000000000AA16 /* ScrobblerManagerTests.swift in Sources */,
@@ -481,11 +505,15 @@
 				B1000000000000000000AA1B /* StaleEntryMonitorTests.swift in Sources */,
 				B1000000000000000000AA12 /* LastFMScrobblerTests.swift in Sources */,
 				333C5C4C59C1652F7650E4CA /* CachedArtistTests.swift in Sources */,
-				B1000000000000000000AA01 /* TestSupport.swift in Sources */,
-				B1000000000000000000AA02 /* TestSupportTests.swift in Sources */,
+				B1000000000000000000AA01 /* Support/TestSupport.swift in Sources */,
+				B1000000000000000000AA02 /* Support/TestSupportTests.swift in Sources */,
 				B1000000000000000000AA03 /* GenericPlaybackInfoTests.swift in Sources */,
 				B1000000000000000000AA04 /* AppModelContainerTests.swift in Sources */,
 				F4F71495B0F9A1938CDB1ADB /* CorrectionTests.swift in Sources */,
+				3CBF970FD820D897D796764E /* RuleValidatorTests.swift in Sources */,
+				76617CAEA862F47233803C97 /* RuleGeneratorTests.swift in Sources */,
+				3CE04BBC5E6E7D9BCDA8656D /* CorrectionFormTests.swift in Sources */,
+				EE780DC2C5A8F5DFC44EF320 /* RecentHistoryTests.swift in Sources */,
 			);
 		};
 		D523E9932FF3507A00E41B9C /* Sources */ = {
@@ -644,11 +672,12 @@
 		000000000000000111000000 /* Debug configuration for PBXNativeTarget "Scrobblr" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = SlayZ;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Scrobblrr;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Scrobblr/Scrobblr.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				ENABLE_APP_SANDBOX = YES;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = NO;
@@ -664,6 +693,7 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
 				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Scrobblr/Info.plist;
@@ -699,19 +729,18 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 				XROS_DEPLOYMENT_TARGET = 26.5;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_USER_SCRIPT_SANDBOXING = "NO";
 			};
 			name = Debug;
 		};
 		000000000000000112000000 /* Release configuration for PBXNativeTarget "Scrobblr" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = SlayZ;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Scrobblrr;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Scrobblr/Scrobblr.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				ENABLE_APP_SANDBOX = YES;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = NO;
@@ -727,6 +756,7 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
 				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Scrobblr/Info.plist;
@@ -762,8 +792,6 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
 				XROS_DEPLOYMENT_TARGET = 26.5;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_USER_SCRIPT_SANDBOXING = "NO";
 			};
 			name = Release;
 		};
@@ -812,7 +840,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Scrobblrr for iMessage MessagesExtension/Info.plist";
@@ -847,7 +875,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Scrobblrr for iMessage MessagesExtension/Info.plist";
@@ -883,7 +911,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -908,7 +936,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -983,6 +1011,14 @@
 				revision = 2d18aa9661ea887c3293810d05f2ef7ea36155a7;
 			};
 		};
+		90CE50A97D5F47DB9FD32FE7 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/getsentry/sentry-cocoa/";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
 		D57D8BD42FF30A5F00CAB313 /* XCRemoteSwiftPackageReference "swiftui-cached-async-image" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/lyricalsoul/swiftui-cached-async-image";
@@ -1015,17 +1051,14 @@
 				minimumVersion = 2.9.4;
 			};
 		};
-		90CE50A97D5F47DB9FD32FE7 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/getsentry/sentry-cocoa/";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 9.0.0;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		24BE065040F145C799426E1D /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 90CE50A97D5F47DB9FD32FE7 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
+		};
 		B9016148299920E9BF761FEE /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E4D3732E72044CF3297B8155 /* XCRemoteSwiftPackageReference "Sparkle" */;
@@ -1051,42 +1084,7 @@
 			package = D5962ABE2FE4BF9B00E4D3B4 /* XCRemoteSwiftPackageReference "mediaremote-adapter" */;
 			productName = MediaRemoteAdapter;
 		};
-		24BE065040F145C799426E1D /* Sentry */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 90CE50A97D5F47DB9FD32FE7 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
-			productName = Sentry;
-		};
 /* End XCSwiftPackageProductDependency section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		54B12D3C4CEF470D88EF5B56 /* Upload Debug Symbols to Sentry */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# This script is responsible for uploading debug symbols and source context for Sentry.
-if which sentry-cli >/dev/null; then
-  export SENTRY_ORG=lyricalsoul
-  export SENTRY_PROJECT=scrobblrr
-  ERROR=$(sentry-cli debug-files upload --include-sources \"$DWARF_DSYM_FOLDER_PATH\" 2>&1 >/dev/null)
-  if [ ! $? -eq 0 ]; then
-    echo \"warning: sentry-cli - $ERROR\"
-  fi
-else
-  echo \"warning: sentry-cli not installed, download from https://github.com/getsentry/sentry-cli/releases\"
-fi
-";
-			name = "Upload Debug Symbols to Sentry";
-		};
-/* End PBXShellScriptBuildPhase section */
 	};
 	rootObject = 000000000000000000000000 /* Project object */;
 }

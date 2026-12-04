@@ -487,16 +487,11 @@ private struct SimilarArtistBubble: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            CachedAsyncImage(url: artist.cover?.url()) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
+            RemoteThumbnail(url: artist.cover?.url(size: 300), side: 76) {
                 Circle()
                     .fill(Color.red.gradient)
                     .overlay(Image(systemName: "music.mic").foregroundStyle(.white.opacity(0.9)))
             }
-            .frame(width: 76, height: 76)
             .clipShape(Circle())
 
             Text(artist.name)

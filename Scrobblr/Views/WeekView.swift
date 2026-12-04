@@ -7,7 +7,6 @@
 
 
 import SwiftUI
-import CachedAsyncImage
 import os
 
 struct WeekView: View {
@@ -162,18 +161,12 @@ private struct ArtistRow: View {
     let data: SimpleTopData
     var body: some View {
         HStack(spacing: 10) {
-            CachedAsyncImage(url: data.coverURL) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 36, height: 36)
-                    .clipShape(Circle())
-            } placeholder: {
-                return Circle()
+            RemoteThumbnail(url: data.coverURL, side: 36) {
+                Circle()
                     .fill(Color.red.gradient)
-                    .frame(width: 36, height: 36)
                     .overlay(Image(systemName: "music.mic").font(.caption).foregroundStyle(.white.opacity(0.9)))
             }
+            .clipShape(Circle())
             
             VStack(alignment: .leading, spacing: 1) {
                 Text(data.name).font(.body).lineLimit(1).truncationMode(.tail)
@@ -192,18 +185,12 @@ private struct CoverRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            CachedAsyncImage(url: data.coverURL) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 36, height: 36)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-            } placeholder: {
-                return RoundedRectangle(cornerRadius: 6)
+            RemoteThumbnail(url: data.coverURL, side: 36) {
+                RoundedRectangle(cornerRadius: 6)
                     .fill(color.gradient)
-                    .frame(width: 36, height: 36)
                     .overlay(Image(systemName: symbol).font(.caption).foregroundStyle(.white.opacity(0.9)))
             }
+            .clipShape(RoundedRectangle(cornerRadius: 6))
             
             VStack(alignment: .leading, spacing: 1) {
                 Text(data.name).font(.body).lineLimit(1).truncationMode(.tail)

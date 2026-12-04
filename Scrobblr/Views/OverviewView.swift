@@ -275,16 +275,11 @@ struct OverviewView: View {
     }
 
     private func coverThumb(size: CGFloat) -> some View {
-        CachedAsyncImage(url: manager.albumOnlyCoverURL) { image in
-            image
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-        } placeholder: {
+        RemoteThumbnail(url: manager.albumOnlyCoverURL, side: size) {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(.tint.opacity(0.15))
                 .overlay(Image(systemName: "square.stack").foregroundStyle(.tint))
         }
-        .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
@@ -300,16 +295,11 @@ struct OverviewView: View {
     }
 
     private func artistPhoto(size: CGFloat) -> some View {
-        CachedAsyncImage(url: manager.currentArtistCoverURL) { image in
-            image
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-        } placeholder: {
+        RemoteThumbnail(url: manager.currentArtistCoverURL, side: size) {
             Circle()
                 .fill(.quaternary)
                 .overlay(Image(systemName: "person.fill").foregroundStyle(.secondary))
         }
-        .frame(width: size, height: size)
         .clipShape(Circle())
     }
 }

@@ -161,7 +161,7 @@ extension SimpleTopData {
             name: item.name,
             artist: item.artist,
             scrobbles: UInt(max(0, item.playCount)),
-            coverURL: item.cover?.url()
+            coverURL: item.cover?.url(size: 300)
         )
     }
 }

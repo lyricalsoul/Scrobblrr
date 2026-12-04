@@ -6,12 +6,17 @@
 //
 
 import SwiftUI
-import CachedAsyncImage
 
 struct AnimatedBackdrop: View {
     let url: URL?
 
     @Environment(\.scenePhase) private var scenePhase
+    @State private var image: CGImage?
+
+    init(url: URL?) {
+        self.url = url
+        _image = State(initialValue: url.flatMap(Thumbnails.backdrops.cached))
+    }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 20, paused: scenePhase != .active)) { context in
@@ -33,26 +38,28 @@ struct AnimatedBackdrop: View {
             .hueRotation(.degrees(hueShift))
         }
         .ignoresSafeArea()
+        .task(id: url) {
+            let next = if let url { await Thumbnails.backdrops.load(url, maxPixel: 128) } else { CGImage?.none }
+            if next !== image { image = next }
+        }
     }
 
     private func layer(scale: CGFloat) -> some View {
         Color.clear.overlay {
-            CachedAsyncImage(url: url) { image in
-                image
+            if let image {
+                Image(decorative: image, scale: 1)
                     .resizable()
                     .scaledToFill()
-                    .blur(radius: 120, opaque: true)
-                    .drawingGroup()
                     .scaleEffect(scale)
-            } placeholder: {
+            } else {
                 Rectangle().fill(.quaternary)
             }
         }
         .clipped()
         .opacity(0.5)
-        .id(url)
+        .id(image.map(ObjectIdentifier.init))
         .transition(.opacity)
-        .animation(.easeInOut(duration: 0.6), value: url)
+        .animation(.easeInOut(duration: 0.6), value: image.map(ObjectIdentifier.init))
     }
 }
 

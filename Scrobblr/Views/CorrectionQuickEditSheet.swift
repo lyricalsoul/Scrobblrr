@@ -163,7 +163,7 @@ struct CorrectionQuickEditSheet: View {
             #if os(iOS)
             .sheet(isPresented: $showingAutomaticCorrections) {
                 NavigationStack {
-                    AutomaticCorrectionsListView()
+                    AutomaticCorrectionsListView(sampleTitle: track.title)
                 }
             }
             #endif

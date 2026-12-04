@@ -23,6 +23,12 @@ import Testing
         #expect(cache.compileCount == 1)
     }
 
+    @Test func staysBounded() {
+        let cache = RegexCache()
+        for i in 0..<1_000 { _ = cache.regex(for: "a\(i)") }
+        #expect(cache.count <= RegexCache.limit)
+    }
+
     @Test func patternsMatchCaseInsensitively() throws {
         let cache = RegexCache()
         let regex = try #require(cache.regex(for: "remaster"))

@@ -13,6 +13,7 @@ struct AutomaticCorrectionsListView: View {
     @Query(sort: \Correction.title) private var rules: [Correction]
     @State private var isAddingRule = false
     @State private var editingRule: Correction?
+    var sampleTitle: String? = nil
 
     var body: some View {
         List {
@@ -56,6 +57,6 @@ struct AutomaticCorrectionsListView: View {
                 Button { isAddingRule = true } label: { Image(systemName: "plus") }
             }
         }
-        .correctionSheets(isAdding: $isAddingRule, editing: $editingRule, in: context)
+        .correctionSheets(isAdding: $isAddingRule, editing: $editingRule, sampleTitle: sampleTitle, in: context)
     }
 }

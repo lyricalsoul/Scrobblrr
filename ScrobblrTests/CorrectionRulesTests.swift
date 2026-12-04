@@ -153,6 +153,32 @@ import SwiftData
         #expect(result.shouldScrobble)
     }
 
+    @Test func replacementThatStillMatchesAppliesOnce() throws {
+        let context = try makeContext()
+        context.insert(Correction(title: "city", pattern: "SEOUL", replacement: "SEOUL, Korea", entities: [.album]))
+
+        let result = CorrectionRules.applyCorrections(for: "<THIS IS FOR> WORLD TOUR FINALE in SEOUL - LIVE", type: .album, in: context)
+        #expect(result.title == "<THIS IS FOR> WORLD TOUR FINALE in SEOUL, Korea - LIVE")
+    }
+
+    @Test func rulesUndoingEachOtherTerminate() throws {
+        let context = try makeContext()
+        context.insert(Correction(title: "to bar", pattern: "^Foo$", replacement: "Bar", entities: [.track]))
+        context.insert(Correction(title: "to foo", pattern: "^Bar$", replacement: "Foo", entities: [.track]))
+
+        let result = CorrectionRules.applyCorrections(for: "Foo", type: .track, in: context)
+        #expect(["Foo", "Bar"].contains(result.title))
+    }
+
+    @Test func renameStillCombinesWithStripping() throws {
+        let context = try makeContext()
+        context.insert(Correction(title: "live", pattern: "\\bLIVE\\b", replacement: "Live", entities: [.track]))
+        context.insert(Correction(title: "remaster", pattern: Correction.trailingNoisePattern("remaster(?:ed)?"), replacement: "", entities: [.track]))
+
+        let result = CorrectionRules.applyCorrections(for: "Song LIVE (Remastered)", type: .track, in: context)
+        #expect(result.title == "Song Live")
+    }
+
     @Test func skipRuleReturnsSkip() throws {
         let context = try makeContext()
         context.insert(Correction(title: "skip", pattern: "karaoke", replacement: nil, entities: [.track]))
@@ -173,5 +199,20 @@ import SwiftData
         Correction.seedDefaultsIfNeeded(in: context)
 
         #expect(CorrectionRules.applyCorrections(for: input, type: type, in: context).title == expected)
+    }
+
+    @Test func applyWorksOnUnsavedRules() {
+        let rule = Correction(title: "live", pattern: #"\s*\(Live[^)]*\)$"#, replacement: "", entities: [.track])
+        let result = CorrectionRules.apply([rule], to: "Song (Live at Wembley)")
+        #expect(result.title == "Song")
+        #expect(result.reason == "live")
+    }
+
+    @Test func applyWithoutMatchHasNoReason() {
+        let rule = Correction(title: "live", pattern: "karaoke", replacement: "", entities: [.track])
+        let result = CorrectionRules.apply([rule], to: "Song")
+        #expect(result.title == "Song")
+        #expect(result.reason == nil)
+        #expect(result.shouldScrobble)
     }
 }

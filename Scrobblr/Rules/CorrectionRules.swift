@@ -18,12 +18,7 @@ enum CorrectionRules {
             return CorrectedEntity(originalTitle: value, correctedTitle: replacement, reason: "Manual override", shouldScrobble: true)
         }
 
-        let rules = enabledRules(for: type, in: context)
-        if let stripped = applyRegexRules(rules, to: value) {
-            return stripped
-        }
-
-        return .from(original: value)
+        return apply(enabledRules(for: type, in: context), to: value)
     }
 
     private static func manualOverride(for value: String, type: CorrectionEntity, album: String?, artist: String?, in context: ModelContext) -> ManualCorrection? {
@@ -42,14 +37,16 @@ enum CorrectionRules {
         return rules.filter { $0.entities.contains(type) }
     }
 
-    private static func applyRegexRules(_ rules: [Correction], to value: String) -> CorrectedEntity? {
+    static func apply(_ rules: [Correction], to value: String) -> CorrectedEntity {
         var result = value.trimmingCharacters(in: .whitespaces)
         var matchedTitle: String?
+        // a rule that doesn't shorten the title runs once, so every pass shrinks it or spends a rule and the loop ends
+        var spent = Set<Int>()
 
         var strippedSomething = true
         while strippedSomething {
             strippedSomething = false
-            for rule in rules {
+            for (index, rule) in rules.enumerated() where !spent.contains(index) {
                 guard let regex = RegexCache.shared.regex(for: rule.pattern) else { continue }
                 guard let match = try? regex.firstMatch(in: result) else { continue }
 
@@ -62,6 +59,7 @@ enum CorrectionRules {
                 // an unchanged or empty candidate means this match was a no-op or ate the whole title, skip it
                 guard candidate != result, !candidate.isEmpty else { continue }
 
+                if candidate.count >= result.count { spent.insert(index) }
                 result = candidate
                 matchedTitle = matchedTitle ?? rule.title
                 strippedSomething = true
@@ -69,7 +67,7 @@ enum CorrectionRules {
             }
         }
 
-        guard let matchedTitle, result != value else { return nil }
+        guard let matchedTitle, result != value else { return .from(original: value) }
         Logger.rules.debug("Matched “\(matchedTitle, privacy: .public)” for “\(value, privacy: .public)”")
         return CorrectedEntity(originalTitle: value, correctedTitle: result, reason: matchedTitle, shouldScrobble: true)
     }

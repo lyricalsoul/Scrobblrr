@@ -38,13 +38,43 @@ extension View {
     }
 
     /// wraps the view in a plain navigation link when there is somewhere to go
-    @ViewBuilder
     func infoLink(_ route: InfoRoute?) -> some View {
-        if let route {
-            NavigationLink(value: route) { self }
+        modifier(InfoLinkModifier(route: route))
+    }
+}
+
+extension EnvironmentValues {
+    // pushes onto the enclosing stack's path; links use it because a list row fires every navigation link it holds
+    @Entry var openInfo: ((InfoRoute) -> Void)? = nil
+}
+
+/// a navigation stack whose info pages are all pushed through one path, from taps, menus and links alike
+struct InfoNavigationStack<Content: View>: View {
+    let manager: ScrobblerManager
+    @ViewBuilder let content: () -> Content
+    @State private var path = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            content().infoRouteDestination(manager: manager)
+        }
+        .environment(\.openInfo) { path.append($0) }
+    }
+}
+
+private struct InfoLinkModifier: ViewModifier {
+    let route: InfoRoute?
+    @Environment(\.openInfo) private var openInfo
+
+    func body(content: Content) -> some View {
+        if let route, let openInfo {
+            Button { openInfo(route) } label: { content }
+                .buttonStyle(.plain)
+        } else if let route {
+            NavigationLink(value: route) { content }
                 .buttonStyle(.plain)
         } else {
-            self
+            content
         }
     }
 }

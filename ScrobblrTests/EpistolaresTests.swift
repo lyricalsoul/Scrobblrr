@@ -42,7 +42,7 @@ import Foundation
 
     @Test(arguments: statusCases) func getMapsStatus(_ testCase: StatusCase) async {
         let (api, _) = Self.make(testCase.status)
-        #expect(await Self.errorName { _ = try await api.recentTracks(username: "u") } == testCase.expected)
+        #expect(await Self.errorName { _ = try await api.recentTracks(username: "u", limit: 2) } == testCase.expected)
     }
 
     @Test(arguments: statusCases) func postMapsStatus(_ testCase: StatusCase) async {
@@ -103,6 +103,33 @@ import Foundation
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
         #expect(items?.first { $0.name == "period" }?.value == LastFMPeriod.month.apiValue)
         #expect(items?.first { $0.name == "limit" }?.value == "7")
+    }
+
+    @Test func recentTracksQueryHasLimitAndPage() async throws {
+        let (api, session) = Self.make(body: Data(#"{"page":3,"totalPages":3,"total":0,"items":[]}"#.utf8))
+        _ = try await api.recentTracks(username: "u", limit: 50, page: 3)
+        let url = try #require(StubURLProtocol.requests(of: session).first?.request.url)
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        #expect(items?.first { $0.name == "limit" }?.value == "50")
+        #expect(items?.first { $0.name == "page" }?.value == "3")
+    }
+
+    static func recentJSON(extras: Bool) -> Data {
+        let unresolved = extras ? #""unresolved":true,"# : ""
+        let loved = extras ? #","loved":true"# : ""
+        return Data(#"{"page":1,"totalPages":1,"total":1,"items":[{"nowPlaying":false,"playedAt":"2026-12-04T12:00:00Z",\#(unresolved)"track":{"id":"x","name":"S","listeners":0,"scrobbles":0,"tags":[],"cover":null,"userScrobbles":{"playCount":0\#(loved)}},"album":null,"artist":{"id":"y","name":"A","listeners":0,"scrobbles":0,"cover":null}}]}"#.utf8)
+    }
+
+    @Test func recentItemDecodesLovedAndUnresolved() throws {
+        let item = try #require(try Epistolares.decoder.decode(EpistolaresRecentTracks.self, from: Self.recentJSON(extras: true)).items.first)
+        #expect(item.unresolved == true)
+        #expect(item.track.userScrobbles?.loved == true)
+    }
+
+    @Test func recentItemWithoutNewFieldsDecodes() throws {
+        let item = try #require(try Epistolares.decoder.decode(EpistolaresRecentTracks.self, from: Self.recentJSON(extras: false)).items.first)
+        #expect(item.unresolved == nil)
+        #expect(item.track.userScrobbles?.loved == nil)
     }
 
     @Test func coverURLUsesTemplate() {

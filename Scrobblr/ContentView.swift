@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Sections
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case overview = "Now Playing"
+    case overview = "Your Music"
     case week     = "Your Week"
     case collage  = "Collage"
     case settings = "Settings"
@@ -12,7 +12,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .overview: "Now Playing"
+        case .overview: "Your Music"
         case .week:     "Your Week"
         case .collage:  "Collage"
         case .settings: "Settings"
@@ -131,9 +131,8 @@ struct SidebarNavigation: View {
             .navigationTitle("Scrobblrr")
             .scrollContentBackground(.hidden)
         } detail: {
-            NavigationStack {
+            InfoNavigationStack(manager: manager) {
                 (selection ?? .overview).destination(manager: manager, settings: settings, updater: updater)
-                    .infoRouteDestination(manager: manager)
                     .toolbarBackground(.hidden, for: .windowToolbar)
             }
         }
@@ -156,10 +155,9 @@ struct TabNavigation: View {
         TabView {
             ForEach(AppSection.allCases) { section in
                 Tab(section.title, systemImage: section.symbol) {
-                    NavigationStack {
+                    InfoNavigationStack(manager: manager) {
                         section.destination(manager: manager, settings: settings)
                             .sharedBackdrop(manager)
-                            .infoRouteDestination(manager: manager)
                     }
                 }
             }

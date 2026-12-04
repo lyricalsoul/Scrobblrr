@@ -17,6 +17,7 @@ final class ScrobblerManager {
     private(set) var coverImageUrl: URL? = nil
 
     private(set) var currentInfo: EpistolaresTrackInfo?
+    private(set) var scrobblesCommitted = 0
 
     #if os(macOS)
     var displayInfo: GenericPlaybackInfo? { presence.displayInfo }
@@ -113,6 +114,7 @@ final class ScrobblerManager {
         for service in services where service.isAuthenticated {
             await submit(scrobble, to: service)
         }
+        scrobblesCommitted += 1
     }
 
     func refreshCurrentTrackCorrections() {

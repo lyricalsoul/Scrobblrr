@@ -61,6 +61,9 @@ nonisolated final class FakeEpistolares: EpistolaresAPI {
         var recentTracks: Result<EpistolaresRecentTracks, Error> = .failure(URLError(.notConnectedToInternet))
         var registration: Result<PresenceRegistration, Error> = .success(PresenceRegistration(username: "tester", pushKey: "push-key"))
         var pushGate: (@Sendable () async -> Void)?
+        var recentPages: [Int: Result<EpistolaresRecentTracks, Error>] = [:]
+        var requestedPages: [Int] = []
+        var recentGate: (@Sendable (Int) async -> Void)?
         var recentTracksCalls = 0
         var registrations: [String] = []
         var pushes: [GenericPlaybackInfo?] = []
@@ -76,8 +79,10 @@ nonisolated final class FakeEpistolares: EpistolaresAPI {
         return try await handler(track)
     }
 
-    func recentTracks(username: String, limit: Int) async throws -> EpistolaresRecentTracks {
-        try state.mutate { $0.recentTracksCalls += 1; return $0.recentTracks }.get()
+    func recentTracks(username: String, limit: Int, page: Int) async throws -> EpistolaresRecentTracks {
+        let gate = state.mutate { $0.recentTracksCalls += 1; $0.requestedPages.append(page); return $0.recentGate }
+        await gate?(page)
+        return try state.value.recentPages[page].map { try $0.get() } ?? state.value.recentTracks.get()
     }
 
     func registerPresence(sessionKey: String) async throws -> PresenceRegistration {

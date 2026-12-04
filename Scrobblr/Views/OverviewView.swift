@@ -12,50 +12,91 @@ import CachedAsyncImage
 struct OverviewView: View {
     let manager: ScrobblerManager
     @State private var correctionsTrack: GenericPlaybackInfo?
+    @State private var history: RecentHistoryModel
+    #if os(macOS)
+    @State private var size = CGSize.zero
+    #else
+    @State private var wideCoverSide: CGFloat?
+    #endif
+
+    init(manager: ScrobblerManager) {
+        self.manager = manager
+        _history = State(initialValue: RecentHistoryModel(username: { manager.lastFM.username }))
+    }
 
     var body: some View {
-        Group {
-            #if os(macOS)
-            GeometryReader { geo in
-                if let track = manager.displayInfo {
-                    macCard(for: track, in: geo.size)
-                } else {
-                    emptyState
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+        content
+            .navigationTitle("Your Music")
+            .task(id: manager.lastFM.username) { await history.refreshIfNeeded() }
+            .task(id: manager.scrobblesCommitted) { if manager.scrobblesCommitted > 0 { await history.mergeLatest() } }
+            .sheet(item: $correctionsTrack) { track in
+                CorrectionQuickEditSheet(track: track, manager: manager)
             }
-            .navigationTitle("Now Playing")
-            #else
-            GeometryReader { geo in
-                if let track = manager.current, InfoMetrics.isWide(geo.size) {
-                    wideColumns(for: track, side: InfoMetrics.macCoverSide(for: geo.size))
-                } else {
-                    ScrollView {
-                        if let track = manager.current {
-                            iosCard(for: track)
-                                .frame(maxWidth: 520)
-                                .frame(maxWidth: .infinity)
-                        } else {
-                            emptyState.padding(.top, 80)
-                        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        #if os(macOS)
+        historyList(inset: 28) {
+            if let track = manager.displayInfo {
+                macCard(for: track, in: size)
+            } else {
+                nothingPlaying
+            }
+        }
+        .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+        #else
+        Group {
+            if let track = manager.current, let wideCoverSide {
+                wideColumns(for: track, side: wideCoverSide)
+            } else {
+                historyList(inset: 24, maxWidth: 520) {
+                    if let track = manager.current {
+                        iosCard(for: track)
+                    } else {
+                        nothingPlaying
                     }
                 }
             }
-            .navigationTitle("Now Playing")
-            #endif
         }
-        .sheet(item: $correctionsTrack) { track in
-            CorrectionQuickEditSheet(track: track, manager: manager)
+        // only the wide layout depends on size, so collapsing the title mid-scroll doesn't re-render the page
+        .onGeometryChange(for: CGFloat?.self) { InfoMetrics.isWide($0.size) ? InfoMetrics.macCoverSide(for: $0.size) : nil } action: { wideCoverSide = $0 }
+        #endif
+    }
+
+    // a native list, because a lazy stack re-measures rows and leaves the large title expanded over the content
+    private func historyList(inset: CGFloat, maxWidth: CGFloat = .infinity, @ViewBuilder top: () -> some View) -> some View {
+        GlassEffectContainer {
+        List {
+            Group {
+                top()
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                HistorySections(model: history, inset: inset, onCorrect: correct)
+            }
+            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .refreshable { await history.refresh() }
         }
     }
 
+    // hstacks instead of labels, a list restyles labels with a fixed icon column
+    private var nothingPlaying: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "music.note")
+            Text("Nothing playing right now")
+        }
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+    }
 
-    private var emptyState: some View {
-        ContentUnavailableView(
-            "Nothing Playing",
-            systemImage: "music.note",
-            description: Text("Start playing something to see it here.")
-        )
+    private func correct(_ entry: HistoryEntry) {
+        correctionsTrack = GenericPlaybackInfo(title: entry.title, artist: entry.artist, album: entry.album, durationSeconds: 0, elapsedTimeSeconds: 0, isPlaying: false, coverURL: entry.coverURL)
     }
 
     // MARK: - Cards
@@ -88,7 +129,7 @@ struct OverviewView: View {
             .frame(maxWidth: .infinity, minHeight: side, maxHeight: side, alignment: .topLeading)
         }
         .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
     #else
     private func wideColumns(for track: GenericPlaybackInfo, side: CGFloat) -> some View {
@@ -98,14 +139,14 @@ struct OverviewView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(radius: 18, y: 10)
 
-            ScrollView {
+            historyList(inset: 0) {
                 VStack(alignment: .leading, spacing: 32) {
                     header(for: track, leading: true, large: true)
                     statsCard(for: track)
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.vertical, 16)
             }
-            .frame(height: side)
         }
         .padding(.horizontal, 28)
         .frame(maxHeight: .infinity)

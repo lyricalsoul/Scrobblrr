@@ -23,6 +23,7 @@ struct Cover: Decodable {
 
 struct EpistolaresUserScrobbles: Decodable {
     let playCount: Int
+    var loved: Bool? = nil
 }
 
 struct EpistolaresBio: Decodable {
@@ -114,6 +115,7 @@ struct EpistolaresRecentTracks: Decodable {
     struct Item: Decodable {
         let nowPlaying: Bool
         let playedAt: Date?
+        var unresolved: Bool? = nil
         let track: EpistolaresTrackInfo.Track
         let album: EpistolaresTrackInfo.Album?
         let artist: EpistolaresTrackInfo.Artist
@@ -186,11 +188,17 @@ enum EpistolaresError: LocalizedError {
 
 nonisolated protocol EpistolaresAPI: Sendable {
     func trackInfo(track: String, artist: String, album: String?, username: String?) async throws -> EpistolaresTrackInfo
-    func recentTracks(username: String, limit: Int) async throws -> EpistolaresRecentTracks
+    func recentTracks(username: String, limit: Int, page: Int) async throws -> EpistolaresRecentTracks
     func registerPresence(sessionKey: String) async throws -> PresenceRegistration
     func pushPresence(username: String, pushKey: String, device: String, info: GenericPlaybackInfo?) async throws
     func presence(username: String, pushKey: String) async throws -> RemotePresence?
     func invalidateTrackInfoCache()
+}
+
+extension EpistolaresAPI {
+    func recentTracks(username: String, limit: Int) async throws -> EpistolaresRecentTracks {
+        try await recentTracks(username: username, limit: limit, page: 1)
+    }
 }
 
 nonisolated final class TrackInfoCache: @unchecked Sendable {
@@ -268,8 +276,8 @@ nonisolated struct Epistolares: EpistolaresAPI {
         try await get("/user/charts/all", query: Self.query(("username", username), ("period", period.apiValue), ("limit", String(limit))))
     }
 
-    func recentTracks(username: String, limit: Int = 2) async throws -> EpistolaresRecentTracks {
-        try await get("/user/recent-tracks", query: Self.query(("username", username), ("limit", String(limit))))
+    func recentTracks(username: String, limit: Int, page: Int) async throws -> EpistolaresRecentTracks {
+        try await get("/user/recent-tracks", query: Self.query(("username", username), ("limit", String(limit)), ("page", String(page))))
     }
 
     // MARK: - Cross-device presence

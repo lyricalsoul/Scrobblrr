@@ -57,6 +57,12 @@ import SwiftData
         clock.value = clock.value.addingTimeInterval(seconds)
     }
 
+    @Test func commitBumpsScrobblesCommitted() async {
+        let manager = make(services: [])
+        await manager.commit(Scrobble(artist: "A", track: "T", album: nil, durationSeconds: 200, timestamp: Date(timeIntervalSince1970: 1_000_000)))
+        #expect(manager.scrobblesCommitted == 1)
+    }
+
     @Test func displayFollowsPlaybackThroughPresence() async {
         let manager = make()
         await play(manager, info(duration: 200))

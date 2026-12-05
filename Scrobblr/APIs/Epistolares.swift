@@ -187,7 +187,7 @@ enum EpistolaresError: LocalizedError {
 }
 
 nonisolated protocol EpistolaresAPI: Sendable {
-    func trackInfo(track: String, artist: String, album: String?, username: String?) async throws -> EpistolaresTrackInfo
+    func trackInfo(track: String, artist: String, album: String?, albumArtist: String?, username: String?) async throws -> EpistolaresTrackInfo
     func recentTracks(username: String, limit: Int, page: Int) async throws -> EpistolaresRecentTracks
     func registerPresence(sessionKey: String) async throws -> PresenceRegistration
     func pushPresence(username: String, pushKey: String, device: String, info: GenericPlaybackInfo?) async throws
@@ -196,6 +196,10 @@ nonisolated protocol EpistolaresAPI: Sendable {
 }
 
 extension EpistolaresAPI {
+    func trackInfo(track: String, artist: String, album: String?, username: String?) async throws -> EpistolaresTrackInfo {
+        try await trackInfo(track: track, artist: artist, album: album, albumArtist: nil, username: username)
+    }
+
     func recentTracks(username: String, limit: Int) async throws -> EpistolaresRecentTracks {
         try await recentTracks(username: username, limit: limit, page: 1)
     }
@@ -242,10 +246,10 @@ nonisolated struct Epistolares: EpistolaresAPI {
 
     // MARK: - Methofs
 
-    func trackInfo(track: String, artist: String, album: String? = nil, username: String? = nil) async throws -> EpistolaresTrackInfo {
-        let key = [track, artist, album ?? "", username ?? ""].map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }.joined(separator: "|")
+    func trackInfo(track: String, artist: String, album: String? = nil, albumArtist: String? = nil, username: String? = nil) async throws -> EpistolaresTrackInfo {
+        let key = [track, artist, album ?? "", albumArtist ?? "", username ?? ""].map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }.joined(separator: "|")
         return try await cached(key) {
-            try await get("/track/info", query: Self.query(("track", track), ("artist", artist), ("album", album), ("username", username)))
+            try await get("/track/info", query: Self.query(("track", track), ("artist", artist), ("album", album), ("albumArtist", albumArtist), ("username", username)))
         }
     }
 

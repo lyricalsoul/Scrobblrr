@@ -171,4 +171,20 @@ import LastFM
         #expect(scrobbled.first?.track == "Song")
         #expect(scrobbled.first?.album == "Album")
     }
+
+    @Test func shortenedArtistSendsOriginalCreditAsAlbumArtist() async {
+        context.insert(Correction(title: "feat", pattern: " & .*", replacement: "", entities: [.artist]))
+        let manager = make()
+        manager.update(info(artist: "Mefjus & Kate McGill"))
+        await manager.settle()
+        #expect(await waitUntil { epistolares.state.value.trackInfoAlbumArtists == ["Mefjus & Kate McGill"] })
+    }
+
+    @Test func unchangedArtistSendsNoAlbumArtist() async {
+        let manager = make()
+        manager.update(info())
+        await manager.settle()
+        #expect(await waitUntil { epistolares.state.value.trackInfoAlbumArtists == [nil] })
+    }
+
 }

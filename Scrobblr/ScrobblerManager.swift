@@ -241,11 +241,13 @@ final class ScrobblerManager {
     private func fetchTrackInfo(for info: GenericPlaybackInfo, scrobble: Scrobble?) {
         Task { [weak self] in
             guard let self else { return }
+            let artist = scrobble?.artist ?? info.artist
             do {
                 let fetchedInfo = try await self.trackInfo.trackInfo(
                     track: scrobble?.track ?? info.title,
-                    artist: scrobble?.artist ?? info.artist,
+                    artist: artist,
                     album: scrobble?.album ?? info.album,
+                    albumArtist: artist == info.artist ? nil : info.artist,
                     username: self.lastFM.username
                 )
                 guard self.rawCurrent?.id == info.id else { return }

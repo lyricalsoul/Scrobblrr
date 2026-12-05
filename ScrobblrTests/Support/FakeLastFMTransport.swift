@@ -75,13 +75,14 @@ nonisolated final class FakeEpistolares: EpistolaresAPI {
         var registrations: [String] = []
         var pushes: [GenericPlaybackInfo?] = []
         var trackInfoCalls: [String] = []
+        var trackInfoAlbumArtists: [String?] = []
         var trackInfoHandler: (@Sendable (String) async throws -> EpistolaresTrackInfo)?
     }
 
     let state = Locked(State())
 
-    func trackInfo(track: String, artist: String, album: String?, username: String?) async throws -> EpistolaresTrackInfo {
-        let handler = state.mutate { $0.trackInfoCalls.append(track); return $0.trackInfoHandler }
+    func trackInfo(track: String, artist: String, album: String?, albumArtist: String?, username: String?) async throws -> EpistolaresTrackInfo {
+        let handler = state.mutate { $0.trackInfoCalls.append(track); $0.trackInfoAlbumArtists.append(albumArtist); return $0.trackInfoHandler }
         guard let handler else { throw URLError(.unsupportedURL) }
         return try await handler(track)
     }

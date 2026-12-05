@@ -57,6 +57,15 @@ import Foundation
         #expect(StubURLProtocol.requests(of: session).count == 1)
     }
 
+    @Test func trackInfoSendsAlbumArtist() async throws {
+        let (api, session) = Self.make(body: Self.trackJSON)
+        _ = try await api.trackInfo(track: "Song", artist: "A", album: nil, albumArtist: "A & B", username: nil)
+        _ = try await api.trackInfo(track: "Song", artist: "A", album: nil, username: nil)
+        let urls = StubURLProtocol.requests(of: session).compactMap(\.request.url)
+        #expect(urls.count == 2)
+        #expect(URLComponents(url: urls[0], resolvingAgainstBaseURL: false)?.queryItems?.contains(URLQueryItem(name: "albumArtist", value: "A & B")) == true)
+    }
+
     @Test func invalidateClearsCache() async throws {
         let (api, session) = Self.make(body: Self.trackJSON)
         _ = try await api.trackInfo(track: "Song", artist: "Artist", album: nil, username: nil)

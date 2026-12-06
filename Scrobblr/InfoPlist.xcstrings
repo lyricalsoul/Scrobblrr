@@ -25,6 +25,12 @@
         }
       }
     },
+    "last f m" : {
+
+    },
+    "Last.fm" : {
+
+    },
     "NSAppleMusicUsageDescription" : {
       "comment" : "Apple Music permission prompt",
       "extractionState" : "extracted_with_value",

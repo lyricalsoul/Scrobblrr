@@ -29,6 +29,7 @@ final class MediaModel {
     @ObservationIgnored private var currentSongID: MusicItemID?
     @ObservationIgnored private var heartbeatTask: Task<Void, Never>?
     @ObservationIgnored private var expandedArtistName: String?
+    @ObservationIgnored private var artistLookup: (songID: String, task: Task<String?, Never>)?
 
     private static let heartbeatInterval: Duration = .seconds(15)
 
@@ -162,6 +163,20 @@ final class MediaModel {
 
     // MARK: - Observation
 
+    // the state and queue observers fire together, so they share one lookup instead of each asking musickit
+    func resolveArtist(songID: String, fetch: @escaping @Sendable () async -> String?) async -> String? {
+        if let artistLookup, artistLookup.songID == songID { return await artistLookup.task.value }
+        let context = modelContainer.mainContext
+        let task = Task { () -> String? in
+            if let cached = CachedArtist.cachedName(forSongID: songID, in: context) { return cached }
+            let name = await fetch()
+            if let name { CachedArtist.cache(songID: songID, artistName: name, in: context) }
+            return name
+        }
+        artistLookup = (songID, task)
+        return await task.value
+    }
+
     private func publishCurrent() async {
         if !isAuthorized {
             return
@@ -200,23 +215,11 @@ final class MediaModel {
         }
 
         if item.id != currentSongID {
-            let songID = item.id.rawValue
-            let context = modelContainer.mainContext
-
-            let resolvedArtist: String?
-            if let cached = CachedArtist.cachedName(forSongID: songID, in: context) {
-                resolvedArtist = cached
-            } else {
+            let resolvedArtist = await resolveArtist(songID: item.id.rawValue) {
                 switch item {
-                case .song(let song):
-                    resolvedArtist = (try? await song.with([.artists]))?.artists?.first?.name
-                case .musicVideo(let video):
-                    resolvedArtist = (try? await video.with([.artists]))?.artists?.first?.name
-                @unknown default:
-                    resolvedArtist = nil
-                }
-                if let resolvedArtist {
-                    CachedArtist.cache(songID: songID, artistName: resolvedArtist, in: context)
+                case .song(let song): (try? await song.with([.artists]))?.artists?.first?.name
+                case .musicVideo(let video): (try? await video.with([.artists]))?.artists?.first?.name
+                @unknown default: nil
                 }
             }
 

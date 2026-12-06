@@ -11,30 +11,35 @@ import os
 
 enum CorrectionRules {
     static func applyCorrections(for value: String, type: CorrectionEntity, album: String? = nil, artist: String? = nil, in context: ModelContext) -> CorrectedEntity {
-        if let manual = manualOverride(for: value, type: type, album: album, artist: artist, in: context) {
+        let effectiveArtist = type == .artist ? value : (artist ?? "")
+        return applyCorrections(for: value, type: type, album: album, artist: artist, rules: enabledRules(in: context), manual: manualCorrections(artist: effectiveArtist, in: context))
+    }
+
+    // lets one track reuse a single fetch of the rules and overrides for its title, album and artist
+    static func applyCorrections(for value: String, type: CorrectionEntity, album: String? = nil, artist: String? = nil, rules: [Correction], manual: [ManualCorrection]) -> CorrectedEntity {
+        if let manual = manualOverride(for: value, type: type, album: album, artist: artist, in: manual) {
             guard let replacement = manual.replacement else {
                 return .skip(original: value, reason: "Manual override")
             }
             return CorrectedEntity(originalTitle: value, correctedTitle: replacement, reason: "Manual override", shouldScrobble: true)
         }
 
-        return apply(enabledRules(for: type, in: context), to: value)
+        return apply(rules.filter { $0.entities.contains(type) }, to: value)
     }
 
-    private static func manualOverride(for value: String, type: CorrectionEntity, album: String?, artist: String?, in context: ModelContext) -> ManualCorrection? {
+    private static func manualOverride(for value: String, type: CorrectionEntity, album: String?, artist: String?, in manual: [ManualCorrection]) -> ManualCorrection? {
         let effectiveTrack = type == .track ? value : ""
         let effectiveAlbum = type == .album ? value : album
         let effectiveArtist = type == .artist ? value : (artist ?? "")
-
-        let descriptor = FetchDescriptor<ManualCorrection>(predicate: #Predicate { $0.artistName == effectiveArtist })
-        let rules = (try? context.fetch(descriptor)) ?? []
-        return rules.first { $0.kind == type && $0.matches(track: effectiveTrack, album: effectiveAlbum, artist: effectiveArtist) }
+        return manual.first { $0.artistName == effectiveArtist && $0.kind == type && $0.matches(track: effectiveTrack, album: effectiveAlbum, artist: effectiveArtist) }
     }
 
-    private static func enabledRules(for type: CorrectionEntity, in context: ModelContext) -> [Correction] {
-        let descriptor = FetchDescriptor<Correction>(predicate: #Predicate { $0.isEnabled == true })
-        let rules = (try? context.fetch(descriptor)) ?? []
-        return rules.filter { $0.entities.contains(type) }
+    static func manualCorrections(artist: String, in context: ModelContext) -> [ManualCorrection] {
+        (try? context.fetch(FetchDescriptor<ManualCorrection>(predicate: #Predicate { $0.artistName == artist }))) ?? []
+    }
+
+    static func enabledRules(in context: ModelContext) -> [Correction] {
+        (try? context.fetch(FetchDescriptor<Correction>(predicate: #Predicate { $0.isEnabled == true }))) ?? []
     }
 
     static func apply(_ rules: [Correction], to value: String) -> CorrectedEntity {

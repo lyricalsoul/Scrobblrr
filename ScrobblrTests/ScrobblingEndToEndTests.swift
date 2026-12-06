@@ -204,6 +204,27 @@ import LastFM
         #expect(!manager.isLoved(track))
     }
 
+    @Test func lastFMChangesNotifyWithUsername() async {
+        let manager = make()
+        let updates = Locked<[String?]>([])
+        manager.onLastFMChange = { username in updates.mutate { $0.append(username) } }
+        await playToThreshold(manager)
+        #expect(await waitUntil { updates.value.count == 2 })
+        #expect(updates.value.allSatisfy { $0 == lastFM.username })
+        manager.signOut()
+        #expect(updates.value.last == .some(nil))
+    }
+
+    @Test func lovedChangesNotifyIncludingReverts() async {
+        transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
+        let manager = make()
+        let changes = Locked<[LovedChange]>([])
+        manager.onLovedChange = { change in changes.mutate { $0.append(change) } }
+        _ = try? await manager.setLoved(true, artist: "Artist", track: "Song")
+        #expect(changes.value.map(\.loved) == [true, false])
+        #expect(changes.value.allSatisfy { $0.track == "Song" && $0.artist == "Artist" })
+    }
+
     @Test func failedLoveDoesNotUndoALaterChange() async throws {
         let (release, releaser) = AsyncStream<Void>.makeStream()
         let held = Locked(false)
@@ -229,4 +250,15 @@ import LastFM
         #expect(manager.isLoved(info()))
     }
 
+    @Test func repeatedNowPlayingNotifiesOnce() async {
+        let manager = make()
+        let updates = Locked(0)
+        manager.onLastFMChange = { _ in updates.mutate { $0 += 1 } }
+        let scrobble = Scrobble(artist: "Artist", track: "Song", album: nil, durationSeconds: 200, timestamp: .now)
+        await manager.sendNowPlaying(scrobble)
+        await manager.sendNowPlaying(scrobble)
+        #expect(updates.value == 1)
+        await manager.commit(scrobble)
+        #expect(updates.value == 2)
+    }
 }

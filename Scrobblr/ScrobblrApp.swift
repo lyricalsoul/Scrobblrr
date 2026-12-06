@@ -5,6 +5,7 @@
 //  Created by Renan Martins on 11/2/26.
 //
 
+import AppIntents
 import SwiftUI
 import SwiftData
 import Sentry
@@ -43,6 +44,12 @@ import Sentry
 
         let settings = Settings.shared(in: container.mainContext)
         let manager = ScrobblerManager(modelContainer: container, settings: settings, services: TestPlayback.isEnabled ? [] : nil)
+        if !TestPlayback.isEnabled {
+            manager.onLastFMChange = WidgetSync.update
+            manager.onLovedChange = WidgetSync.setLoved
+            AppDependencyManager.shared.add(dependency: manager as any TrackLoving)
+            WidgetSync.update(username: manager.lastFM.username)
+        }
         #if DEBUG
         if TestPlayback.isEnabled { Task { await TestPlayback.run(on: manager) } }
         #endif

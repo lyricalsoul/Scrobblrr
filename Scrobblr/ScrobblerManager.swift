@@ -43,6 +43,9 @@ final class ScrobblerManager {
     @ObservationIgnored let presence: PresenceCoordinator
 
     @ObservationIgnored let lastFM: LastFMScrobbler
+    @ObservationIgnored var onLastFMChange: (String?) -> Void = { _ in }
+    @ObservationIgnored var onLovedChange: (LovedChange) -> Void = { _ in }
+    @ObservationIgnored private var announcedNowPlaying: String?
     @ObservationIgnored let queue: ScrobbleQueue
     @ObservationIgnored private let trackInfo: any EpistolaresAPI
     @ObservationIgnored private let services: [any Scrobbable]
@@ -109,6 +112,11 @@ final class ScrobblerManager {
                 Logger.scrobbler.error("Now playing \(service.name, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             }
         }
+        // a resume repeats now playing, which shouldn't spend a widget reload
+        let key = "\(lastFM.username ?? "")|\(scrobble.artist)|\(scrobble.track)"
+        guard key != announcedNowPlaying else { return }
+        announcedNowPlaying = key
+        onLastFMChange(lastFM.username)
     }
 
     func commit(_ scrobble: Scrobble) async {
@@ -116,6 +124,7 @@ final class ScrobblerManager {
             await submit(scrobble, to: service)
         }
         scrobblesCommitted += 1
+        onLastFMChange(lastFM.username)
     }
 
     func refreshCurrentTrackCorrections() {
@@ -125,6 +134,8 @@ final class ScrobblerManager {
     func signOut() {
         lastFM.signOut()
         queue.clear()
+        announcedNowPlaying = nil
+        onLastFMChange(nil)
     }
 
     // MARK: - Submission
@@ -247,6 +258,7 @@ final class ScrobblerManager {
     func setLoved(_ loved: Bool, artist: String, track: String) async throws {
         let change = LovedChange(track: track, artist: artist, loved: loved)
         lovedOverride = change
+        onLovedChange(change)
         do {
             try await lastFM.setLoved(loved, artist: artist, track: track)
         } catch {
@@ -254,6 +266,7 @@ final class ScrobblerManager {
             if lovedOverride == change {
                 let revert = LovedChange(track: track, artist: artist, loved: !loved)
                 lovedOverride = revert
+                onLovedChange(revert)
             }
             throw error
         }
@@ -342,3 +355,5 @@ extension ScrobblerManager {
     }
 }
 #endif
+
+extension ScrobblerManager: TrackLoving {}

@@ -38,6 +38,9 @@
 		C62AA8C3F5DB5C6DC0ADE277 /* CorrectionRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F47B286EA474F5F83CC474 /* CorrectionRulesTests.swift */; };
 		D523E9982FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D523E9972FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D523E99B2FF3507A00E41B9C /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D57D8BF92FF333D500CAB313 /* Messages.framework */; };
+		D55E765730C4DBAC003DF072 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D55E765630C4DBAC003DF072 /* WidgetKit.framework */; };
+		D55E765930C4DBAC003DF072 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D55E765830C4DBAC003DF072 /* SwiftUI.framework */; };
+		D55E766430C4DBAD003DF072 /* Scrobblrr WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D55E765530C4DBAC003DF072 /* Scrobblrr WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D561310E2FE4C5A9005C1B3B /* MediaRemoteAdapter in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D5962ABF2FE4BF9B00E4D3B4 /* MediaRemoteAdapter */; };
 		D561318E2FE4D405005C1B3B /* Scrobblrr.icon in Resources */ = {isa = PBXBuildFile; fileRef = D561318D2FE4D405005C1B3B /* Scrobblrr.icon */; };
 		D57D8BD62FF3117500CAB313 /* CachedAsyncImage in Frameworks */ = {isa = PBXBuildFile; productRef = D57D8BD52FF3117500CAB313 /* CachedAsyncImage */; };
@@ -61,6 +64,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D523E9962FF3507A00E41B9C;
 			remoteInfo = "Scrobblrr for iMessage MessagesExtension";
+		};
+		D55E766230C4DBAD003DF072 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D55E765430C4DBAC003DF072;
+			remoteInfo = "Scrobblrr WidgetExtension";
 		};
 /* End PBXContainerItemProxy section */
 
@@ -88,6 +98,7 @@
 			dstPath = "";
 			dstSubfolder = PlugIns;
 			files = (
+				D55E766430C4DBAD003DF072 /* Scrobblrr WidgetExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 		};
@@ -126,6 +137,9 @@
 		CA7375CB522B99642D6306E0 /* CorrectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectionTests.swift; sourceTree = "<group>"; };
 		D523E9972FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Scrobblrr for iMessage MessagesExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D5298E512FF37E0C00F440F8 /* Scrobblrr for iMessage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Scrobblrr for iMessage.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D55E765530C4DBAC003DF072 /* Scrobblrr WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Scrobblrr WidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D55E765630C4DBAC003DF072 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		D55E765830C4DBAC003DF072 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		D561318D2FE4D405005C1B3B /* Scrobblrr.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Scrobblrr.icon; sourceTree = "<group>"; };
 		D57D8BF92FF333D500CAB313 /* Messages.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Messages.framework; path = Library/Frameworks/Messages.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
@@ -148,6 +162,23 @@
 			};
 			target = 000000000000000100000000 /* Scrobblr */;
 		};
+		D55E766830C4DBAD003DF072 /* Exceptions for "Scrobblrr Widget" folder in "Scrobblrr WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D55E765430C4DBAC003DF072 /* Scrobblrr WidgetExtension */;
+		};
+		D55E76A030C4DBAD003DF072 /* Exceptions for "Scrobblr" folder in "Scrobblrr WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Constants.swift,
+				LoveTrackIntent.swift,
+				LovedChange.swift,
+				WidgetSync.swift,
+			);
+			target = D55E765430C4DBAC003DF072 /* Scrobblrr WidgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -155,6 +186,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				D55855A42FE3405200A7E05B /* Exceptions for "Scrobblr" folder in "Scrobblr" target */,
+				D55E76A030C4DBAD003DF072 /* Exceptions for "Scrobblr" folder in "Scrobblrr WidgetExtension" target */,
 			);
 			path = Scrobblr;
 			sourceTree = "<group>";
@@ -170,6 +202,14 @@
 				D523E9A52FF3507B00E41B9C /* Exceptions for "Scrobblrr iMessage Extension" folder in "Scrobblrr for iMessage MessagesExtension" target */,
 			);
 			path = "Scrobblrr iMessage Extension";
+			sourceTree = "<group>";
+		};
+		D55E765A30C4DBAC003DF072 /* Scrobblrr Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D55E766830C4DBAD003DF072 /* Exceptions for "Scrobblrr Widget" folder in "Scrobblrr WidgetExtension" target */,
+			);
+			path = "Scrobblrr Widget";
 			sourceTree = "<group>";
 		};
 		D57D8BCD2FF2618600CAB313 /* .github */ = {
@@ -202,6 +242,13 @@
 				D523E99B2FF3507A00E41B9C /* Messages.framework in Frameworks */,
 			);
 		};
+		D55E765230C4DBAC003DF072 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				D55E765930C4DBAC003DF072 /* SwiftUI.framework in Frameworks */,
+				D55E765730C4DBAC003DF072 /* WidgetKit.framework in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -212,6 +259,7 @@
 				000000000000000000000010 /* Scrobblr */,
 				D523E9902FF3507800E41B9C /* Scrobblrr iMessage App */,
 				D523E99C2FF3507A00E41B9C /* Scrobblrr iMessage Extension */,
+				D55E765A30C4DBAC003DF072 /* Scrobblrr Widget */,
 				D5962AD22FE4C56800E4D3B4 /* Frameworks */,
 				000000000000000000000020 /* Products */,
 				D561318D2FE4D405005C1B3B /* Scrobblrr.icon */,
@@ -227,6 +275,7 @@
 				D523E9972FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex */,
 				D5298E512FF37E0C00F440F8 /* Scrobblrr for iMessage.app */,
 				5BE99EB6AB3AA8D518458B9F /* ScrobblrTests.xctest */,
+				D55E765530C4DBAC003DF072 /* Scrobblrr WidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -270,6 +319,8 @@
 			isa = PBXGroup;
 			children = (
 				D57D8BF92FF333D500CAB313 /* Messages.framework */,
+				D55E765630C4DBAC003DF072 /* WidgetKit.framework */,
+				D55E765830C4DBAC003DF072 /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -296,6 +347,9 @@
 				54B12D3C4CEF470D88EF5B56 /* Upload Debug Symbols to Sentry */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				D55E766330C4DBAD003DF072 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* Scrobblr */,
@@ -352,6 +406,24 @@
 			productReference = D523E9972FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension.appex */;
 			productType = "com.apple.product-type.app-extension.messages";
 		};
+		D55E765430C4DBAC003DF072 /* Scrobblrr WidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D55E766530C4DBAD003DF072 /* Build configuration list for PBXNativeTarget "Scrobblrr WidgetExtension" */;
+			buildPhases = (
+				D55E765130C4DBAC003DF072 /* Sources */,
+				D55E765230C4DBAC003DF072 /* Frameworks */,
+				D55E765330C4DBAC003DF072 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				D55E765A30C4DBAC003DF072 /* Scrobblrr Widget */,
+			);
+			name = "Scrobblrr WidgetExtension";
+			productName = "Scrobblrr WidgetExtension";
+			productReference = D55E765530C4DBAC003DF072 /* Scrobblrr WidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		F6CACD8B9316582390415074 /* ScrobblrTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EA7A6E4BB839655AD0A583B9 /* Build configuration list for PBXNativeTarget "ScrobblrTests" */;
@@ -376,7 +448,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					000000000000000100000000 = {
@@ -392,6 +464,9 @@
 					};
 					D523E9962FF3507A00E41B9C = {
 						CreatedOnToolsVersion = 27.0;
+					};
+					D55E765430C4DBAC003DF072 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 					F6CACD8B9316582390415074 = {
 						CreatedOnToolsVersion = 27.0;
@@ -428,6 +503,7 @@
 				D523E98E2FF3507800E41B9C /* Scrobblrr for iMessage */,
 				D523E9962FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension */,
 				F6CACD8B9316582390415074 /* ScrobblrTests */,
+				D55E765430C4DBAC003DF072 /* Scrobblrr WidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -445,6 +521,11 @@
 			);
 		};
 		D523E9952FF3507A00E41B9C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		D55E765330C4DBAC003DF072 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -521,6 +602,11 @@
 			files = (
 			);
 		};
+		D55E765130C4DBAC003DF072 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -533,6 +619,11 @@
 			isa = PBXTargetDependency;
 			target = D523E9962FF3507A00E41B9C /* Scrobblrr for iMessage MessagesExtension */;
 			targetProxy = D523E9992FF3507A00E41B9C /* PBXContainerItemProxy */;
+		};
+		D55E766330C4DBAD003DF072 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D55E765430C4DBAC003DF072 /* Scrobblrr WidgetExtension */;
+			targetProxy = D55E766230C4DBAD003DF072 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -675,6 +766,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = Scrobblrr;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Scrobblr/Scrobblr.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Scrobblr/Scrobblr-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -738,6 +830,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = Scrobblrr;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Scrobblr/Scrobblr.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Scrobblr/Scrobblr-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -957,6 +1050,83 @@
 			};
 			name = Release;
 		};
+		D55E766630C4DBAD003DF072 /* Debug configuration for PBXNativeTarget "Scrobblrr WidgetExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "Scrobblrr Widget/Scrobblrr Widget.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Scrobblrr Widget/Scrobblrr Widget-macOS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9BJLQFBQT9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Scrobblrr Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Scrobblrr Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.lyricalsoul.Scrobblrr.Scrobblrr-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		D55E766730C4DBAD003DF072 /* Release configuration for PBXNativeTarget "Scrobblrr WidgetExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "Scrobblrr Widget/Scrobblrr Widget.entitlements";
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Scrobblrr Widget/Scrobblrr Widget-macOS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9BJLQFBQT9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Scrobblrr Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Scrobblrr Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.lyricalsoul.Scrobblrr.Scrobblrr-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				VALIDATE_PRODUCT = YES;
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -989,6 +1159,14 @@
 			buildConfigurations = (
 				D523E9AB2FF3507B00E41B9C /* Debug configuration for PBXNativeTarget "Scrobblrr for iMessage" */,
 				D523E9AC2FF3507B00E41B9C /* Release configuration for PBXNativeTarget "Scrobblrr for iMessage" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		D55E766530C4DBAD003DF072 /* Build configuration list for PBXNativeTarget "Scrobblrr WidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D55E766630C4DBAD003DF072 /* Debug configuration for PBXNativeTarget "Scrobblrr WidgetExtension" */,
+				D55E766730C4DBAD003DF072 /* Release configuration for PBXNativeTarget "Scrobblrr WidgetExtension" */,
 			);
 			defaultConfigurationName = Release;
 		};

@@ -19,6 +19,9 @@ import Sentry
     @Environment(\.openWindow) private var openWindow
     #endif
 
+    #if !os(macOS)
+    @Environment(\.scenePhase) private var scenePhase
+    #endif
     private let modelContainer: ModelContainer
     private let settings: Settings
 
@@ -69,6 +72,10 @@ import Sentry
             #else
             RootView(manager: manager, settings: settings, model: model)
                 .task { if !TestPlayback.isEnabled { await model.start() } }
+                // reloads from the foreground skip the widget budget, which background reloads use up
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active, !TestPlayback.isEnabled { WidgetSync.update(username: manager.lastFM.username) }
+                }
             #endif
         }
         #if os(macOS)

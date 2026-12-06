@@ -6,6 +6,7 @@
 //
 
 import AppIntents
+import ImageIO
 import SwiftUI
 import Synchronization
 import WidgetKit
@@ -94,14 +95,14 @@ struct ListeningView: View {
             if family == .systemSmall {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top) {
-                        Artwork(data: track.artwork, side: 52)
+                        Artwork(data: track.artwork, side: Small.artwork)
                         Spacer()
                         StatusGlyph(isPlaying: isPlaying)
                     }
                     Spacer(minLength: 8)
-                    Text(track.artist).font(.subheadline).foregroundStyle(.tint).lineLimit(1).widgetAccentable()
-                    Text(track.title).font(.title3.weight(.semibold)).lineLimit(1)
-                    LoveButton(track: track, compact: false).padding(.top, 8)
+                    Text(track.artist).font(Small.artist).foregroundStyle(.tint).lineLimit(1).widgetAccentable()
+                    Text(track.title).font(Small.title).lineLimit(1)
+                    LoveButton(track: track, compact: false).padding(.top, Small.buttonGap)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -168,6 +169,25 @@ private struct StatusGlyph: View {
     }
 }
 
+// the iphone small widget is denser than the mac one, so it gets smaller type
+private enum Small {
+    #if os(macOS)
+    static let artwork: CGFloat = 52
+    static let artist = Font.subheadline
+    static let title = Font.title3.weight(.semibold)
+    static let button = Font.body.weight(.semibold)
+    static let buttonGap: CGFloat = 8
+    static let buttonPadding: CGFloat = 14
+    #else
+    static let artwork: CGFloat = 46
+    static let artist = Font.footnote
+    static let title = Font.subheadline.weight(.semibold)
+    static let button = Font.subheadline.weight(.semibold)
+    static let buttonGap: CGFloat = 6
+    static let buttonPadding: CGFloat = 12
+    #endif
+}
+
 private struct LoveButton: View {
     let track: WidgetTrack
     let compact: Bool
@@ -182,8 +202,8 @@ private struct LoveButton: View {
                     .frame(width: 40, height: 40)
             } else {
                 Label(track.loved ? "Unlove" : "Love", systemImage: symbol)
-                    .font(.body.weight(.semibold))
-                    .padding(.horizontal, 14)
+                    .font(Small.button)
+                    .padding(.horizontal, Small.buttonPadding)
                     .padding(.vertical, 6)
             }
         }
@@ -217,14 +237,12 @@ private struct Artwork: View {
 }
 
 private extension Image {
+    // ios refuses to archive a widget with an image over ~1000px, and some covers are 1440px
     init?(data: Data) {
-        #if canImport(UIKit)
-        guard let image = UIImage(data: data) else { return nil }
-        self.init(uiImage: image)
-        #else
-        guard let image = NSImage(data: data) else { return nil }
-        self.init(nsImage: image)
-        #endif
+        let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 240] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
+        self.init(decorative: image, scale: 1)
     }
 }
 
@@ -269,6 +287,7 @@ enum RecentTracksLoader {
         let tracks: [WidgetTrack]
         let playing: Int?
         let at: Date
+        var servedLove: Date?
     }
 
     // snapshots and timelines can load at the same time
@@ -277,13 +296,15 @@ enum RecentTracksLoader {
     static func entry() async -> ListeningEntry {
         guard let username = WidgetSync.username else { return .signedOut }
         let override = WidgetSync.lovedOverride
-        let cached = last.withLock { $0 }
-        // a reload caused by a love only needs the new state, not a refetch
-        if let cached, let override, override.at > cached.at, Date.now.timeIntervalSince(cached.at) < 5 * 60 {
-            return entry(from: cached, applying: override)
+        // a reload caused by a love only needs the new state, but later reloads must refetch
+        let reusable = last.withLock { cached -> Fetched? in
+            guard let override, let fetched = cached, override.at > (fetched.servedLove ?? fetched.at), Date.now.timeIntervalSince(fetched.at) < 5 * 60 else { return nil }
+            cached?.servedLove = override.at
+            return fetched
         }
+        if let reusable { return entry(from: reusable, applying: override) }
         guard let fetched = await fetch(username: username) else {
-            return cached.map { entry(from: $0, applying: override) } ?? ListeningEntry(nowPlaying: nil, recent: [])
+            return last.withLock { $0 }.map { entry(from: $0, applying: override) } ?? ListeningEntry(nowPlaying: nil, recent: [])
         }
         last.withLock { $0 = fetched }
         return entry(from: fetched, applying: override)

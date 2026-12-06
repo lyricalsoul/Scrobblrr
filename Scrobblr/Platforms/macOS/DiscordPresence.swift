@@ -26,6 +26,7 @@ final class DiscordPresence {
     @ObservationIgnored private var reconnectTask: Task<Void, Never>?
     @ObservationIgnored private var pendingUpdate: (info: GenericPlaybackInfo?, coverURL: URL?)?
     @ObservationIgnored private var isConnected = false
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
 
     @ObservationIgnored private var backoff = Backoff(max: .seconds(30))
 
@@ -61,6 +62,7 @@ final class DiscordPresence {
             Task { @MainActor [weak self] in
                 Logger.discord.error("Discord RPC error \(code, privacy: .public): \(msg, privacy: .public)")
                 self?.status = .error(msg)
+                self?.retryOnce()
             }
         }
 
@@ -70,6 +72,8 @@ final class DiscordPresence {
     func stop() {
         reconnectTask?.cancel()
         reconnectTask = nil
+        retryTask?.cancel()
+        retryTask = nil
         rpc?.clearPresence()
         rpc = nil
         pendingUpdate = nil
@@ -79,8 +83,24 @@ final class DiscordPresence {
 
     func update(for info: GenericPlaybackInfo?, coverURL: URL?) {
         pendingUpdate = (info, coverURL)
+        retryTask?.cancel()
+        retryTask = nil
         guard isConnected else { return }
+        if case .error = status { status = .connected }
         send(info: info, coverURL: coverURL)
+    }
+
+    // discord sometimes drops an update while it fetches the cover, so the latest one gets a second try
+    private func retryOnce() {
+        guard retryTask == nil, isConnected, let pending = pendingUpdate else { return }
+        let delay = 3
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self, !Task.isCancelled, self.isConnected else { return }
+            Logger.discord.info("Retrying the last Discord update")
+            self.status = .connected
+            self.send(info: pending.info.map { $0.isPlaying ? $0.withElapsedTimeSeconds($0.elapsedTimeSeconds + delay) : $0 }, coverURL: pending.coverURL)
+        }
     }
 
     private func send(info: GenericPlaybackInfo?, coverURL: URL?) {

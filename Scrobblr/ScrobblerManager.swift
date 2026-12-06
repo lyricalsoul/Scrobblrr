@@ -129,9 +129,12 @@ final class ScrobblerManager {
     }
 
     func commit(_ scrobble: Scrobble) async {
+        var sentToLastFM = false
         for service in services where service.isAuthenticated {
-            await submit(scrobble, to: service)
+            let sent = await submit(scrobble, to: service)
+            if service.name == lastFM.name { sentToLastFM = sent }
         }
+        if sentToLastFM { refreshPlayCounts(after: scrobble) }
         scrobblesCommitted += 1
         announcedNowPlaying = nil
         onLastFMChange(lastFM.username)
@@ -152,10 +155,18 @@ final class ScrobblerManager {
 
     // MARK: - Submission
 
-    private func submit(_ scrobble: Scrobble, to service: any Scrobbable) async {
+    // play counts are cached for minutes, so a fresh scrobble would otherwise not show
+    private func refreshPlayCounts(after scrobble: Scrobble) {
+        trackInfo.invalidateTrackInfoCache()
+        guard let rawCurrent, pendingScrobble?.track == scrobble.track, pendingScrobble?.artist == scrobble.artist else { return }
+        fetchTrackInfo(for: rawCurrent, scrobble: pendingScrobble)
+    }
+
+    private func submit(_ scrobble: Scrobble, to service: any Scrobbable) async -> Bool {
         do {
             try await service.scrobble(scrobble)
             Logger.scrobbler.info("Scrobbled to \(service.name, privacy: .public): \(scrobble.artist, privacy: .public) - \(scrobble.track, privacy: .public)")
+            return true
         } catch {
             if ScrobbleQueue.isRetryable(error), service.isAuthenticated { // signed out meanwhile: don't replay into the next session
                 queue.enqueue(scrobble, for: service.name)
@@ -163,6 +174,7 @@ final class ScrobblerManager {
             } else {
                 Logger.scrobbler.error("Scrobble to \(service.name, privacy: .public) dropped: \(error.localizedDescription, privacy: .public)")
             }
+            return false
         }
     }
 

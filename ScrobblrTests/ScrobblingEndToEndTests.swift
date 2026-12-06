@@ -62,6 +62,24 @@ import LastFM
         return await manager.queue.processDue()
     }
 
+    @Test func scrobbleRefreshesTheCurrentTrackInfo() async {
+        let manager = make()
+        await playToThreshold(manager)
+        #expect(await waitUntil { epistolares.state.value.cacheInvalidations == 1 })
+        #expect(await waitUntil { epistolares.state.value.trackInfoCalls.count == 2 })
+    }
+
+    @Test func failedScrobbleKeepsTheCache() async {
+        transport.state.mutate { $0.scrobbleError = URLError(.notConnectedToInternet) }
+        let manager = make()
+        manager.update(info(duration: 200))
+        await manager.settle()
+        _ = await waitUntil { sleeper.waiting == 1 }
+        sleeper.advance()
+        _ = await waitUntil { !items.isEmpty }
+        #expect(epistolares.state.value.cacheInvalidations == 0)
+    }
+
     @Test func playToThresholdCallsTransportScrobble() async {
         await playToThreshold(make())
         let call = transport.state.value.scrobbled.first

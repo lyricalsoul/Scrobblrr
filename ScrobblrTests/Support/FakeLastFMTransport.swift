@@ -77,6 +77,7 @@ nonisolated final class FakeEpistolares: EpistolaresAPI {
         var registrations: [String] = []
         var pushes: [GenericPlaybackInfo?] = []
         var trackInfoCalls: [String] = []
+        var cacheInvalidations = 0
         var trackInfoAlbumArtists: [String?] = []
         var trackInfoHandler: (@Sendable (String) async throws -> EpistolaresTrackInfo)?
     }
@@ -106,7 +107,7 @@ nonisolated final class FakeEpistolares: EpistolaresAPI {
 
     func presence(username: String, pushKey: String) async throws -> RemotePresence? { nil }
 
-    func invalidateTrackInfoCache() {}
+    func invalidateTrackInfoCache() { state.mutate { $0.cacheInvalidations += 1 } }
 }
 
 final class MemoryCredentials {

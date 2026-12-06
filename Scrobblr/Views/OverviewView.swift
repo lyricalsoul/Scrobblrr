@@ -69,6 +69,12 @@ struct OverviewView: View {
         GlassEffectContainer {
         List {
             Group {
+                PendingScrobblesBanner(queue: manager.queue)
+                    .padding(.horizontal, inset)
+                    .padding(.bottom, 8)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 top()
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)

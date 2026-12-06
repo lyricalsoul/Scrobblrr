@@ -53,6 +53,7 @@ import Sentry
             AppDependencyManager.shared.add(dependency: manager as any TrackLoving)
             AppDependencyManager.shared.add(dependency: manager)
             WidgetSync.update(username: manager.lastFM.username)
+            manager.queue.watchNetwork()
         }
         #if DEBUG
         if TestPlayback.isEnabled { Task { await TestPlayback.run(on: manager) } }
@@ -107,6 +108,13 @@ import Sentry
                 if settings.discordPresenceEnabled {
                     discordStatusLabel
                 }
+                Divider()
+            }
+
+            if manager.queue.pendingCount > 0 || !manager.queue.pendingLoves.isEmpty {
+                Text(PendingScrobblesBanner.title(for: manager.queue))
+                if manager.queue.isFailing { Text("Can't reach Last.fm, retrying") }
+                Button("Retry Now", systemImage: "arrow.clockwise") { manager.queue.retryNow() }
                 Divider()
             }
 

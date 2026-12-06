@@ -117,13 +117,13 @@ import LastFM
         #expect(items.count == 1)
     }
 
-    @Test func givesUpAfterMaxAttempts() async {
-        let manager = await failThenQueue(URLError(.timedOut))
-        for _ in 0..<ScrobbleQueue.maxAttempts {
+    @Test func keepsRetryingWhileOffline() async {
+        let manager = await failThenQueue(URLError(.notConnectedToInternet))
+        for _ in 0..<20 {
             _ = await retryNow(manager)
         }
-        #expect(items.isEmpty)
-        #expect(scrobbled.count == 1 + ScrobbleQueue.maxAttempts)
+        #expect(items.count == 1)
+        #expect(scrobbled.count == 21)
     }
 
     @Test func queueSurvivesManagerRecreation() async {
@@ -209,8 +209,8 @@ import LastFM
         let manager = make()
         let track = info()
         try await manager.setLoved(true, artist: track.artist, track: track.title)
-        transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
-        await #expect(throws: URLError.self) { try await manager.setLoved(true, artist: track.artist, track: track.title) }
+        transport.state.mutate { $0.loveError = LastFMError.LastFMServiceError(LastFMServiceErrorType(rawValue: 6)!, "invalid") }
+        await #expect(throws: (any Error).self) { try await manager.setLoved(true, artist: track.artist, track: track.title) }
         #expect(manager.isLoved(track))
     }
 
@@ -222,12 +222,41 @@ import LastFM
         #expect(!manager.isLoved(track))
     }
 
-    @Test func failedLoveReverts() async {
+    @Test func rejectedLoveReverts() async {
+        transport.state.mutate { $0.loveError = LastFMError.LastFMServiceError(LastFMServiceErrorType(rawValue: 6)!, "invalid") }
+        let manager = make()
+        let track = info()
+        await #expect(throws: (any Error).self) { try await manager.setLoved(true, artist: track.artist, track: track.title) }
+        #expect(!manager.isLoved(track))
+        #expect(manager.queue.pendingLoves.isEmpty)
+    }
+
+    @Test func laterChangeCancelsTheQueuedLove() async throws {
         transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
         let manager = make()
         let track = info()
-        await #expect(throws: URLError.self) { try await manager.setLoved(true, artist: track.artist, track: track.title) }
+        try await manager.setLoved(true, artist: track.artist, track: track.title)
+        transport.state.mutate { $0.loveError = nil }
+        try await manager.setLoved(false, artist: track.artist, track: track.title)
+        #expect(manager.queue.pendingLoves.isEmpty)
+        manager.queue.retryNow()
+        _ = await manager.queue.processDue()
+        #expect(transport.state.value.loved.last?.loved == false)
         #expect(!manager.isLoved(track))
+    }
+
+    @Test func offlineLoveIsQueuedAndKept() async throws {
+        transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
+        let manager = make()
+        let track = info()
+        try await manager.setLoved(true, artist: track.artist, track: track.title)
+        #expect(manager.isLoved(track))
+        #expect(manager.queue.pendingLoves.count == 1)
+        transport.state.mutate { $0.loveError = nil }
+        manager.queue.retryNow()
+        _ = await manager.queue.processDue()
+        #expect(manager.queue.pendingLoves.isEmpty)
+        #expect(transport.state.value.loved.last?.loved == true)
     }
 
     @Test func lastFMChangesNotifyWithUsername() async {
@@ -242,7 +271,7 @@ import LastFM
     }
 
     @Test func lovedChangesNotifyIncludingReverts() async {
-        transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
+        transport.state.mutate { $0.loveError = LastFMError.LastFMServiceError(LastFMServiceErrorType(rawValue: 6)!, "invalid") }
         let manager = make()
         let changes = Locked<[LovedChange]>([])
         manager.onLovedChange = { change in changes.mutate { $0.append(change) } }

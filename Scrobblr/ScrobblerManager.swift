@@ -84,6 +84,7 @@ final class ScrobblerManager {
         self.sleep = sleep
         self.now = now
         self.queue = queue ?? ScrobbleQueue(modelContainer: modelContainer, services: { services }, sleep: sleep)
+        self.queue.love = { [lastFM] in try await lastFM.setLoved($0, artist: $1, track: $2) }
         #if os(macOS)
         self.presence = presence ?? .live(settings: settings, discord: discordPresence, lastFM: lastFM, trackInfo: trackInfo)
         let intelligence = AutoCorrector(modelContainer: modelContainer)
@@ -262,7 +263,10 @@ final class ScrobblerManager {
     }
 
     func isLoved(_ track: GenericPlaybackInfo) -> Bool {
-        lovedChanges.loved(track: track.title, artist: track.artist) ?? displayTrackInfo?.track.userScrobbles?.loved ?? false
+        lovedChanges.loved(track: track.title, artist: track.artist)
+            ?? queue.pendingLoves.last { $0.matches(track: track.title, artist: track.artist) }?.loved
+            ?? displayTrackInfo?.track.userScrobbles?.loved
+            ?? false
     }
 
     func setLoved(_ loved: Bool, artist: String, track: String) async throws {
@@ -273,6 +277,9 @@ final class ScrobblerManager {
         record(change)
         do {
             try await lastFM.setLoved(loved, artist: artist, track: track)
+            queue.cancelLove(artist: artist, track: track)
+        } catch where ScrobbleQueue.isRetryable(error) && lastFM.isAuthenticated {
+            queue.enqueueLove(loved, artist: artist, track: track)
         } catch {
             // a newer change already replaced this one
             if lovedChanges.contains(change) { record(LovedChange(track: track, artist: artist, loved: previous)) }
@@ -357,7 +364,7 @@ extension ScrobblerManager {
 
     static func preview(current: GenericPlaybackInfo? = nil, coverImageUrl: URL? = nil) -> ScrobblerManager {
         let container = try! ModelContainer(
-            for: Correction.self, ManualCorrection.self, CachedArtist.self, Settings.self, QueuedScrobble.self,
+            for: Correction.self, ManualCorrection.self, CachedArtist.self, Settings.self, QueuedScrobble.self, QueuedLove.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let manager = ScrobblerManager(modelContainer: container, settings: Settings.shared(in: container.mainContext))

@@ -86,11 +86,66 @@ import LastFM
         #expect(abs(delay - 60) < 5)
     }
 
-    @Test func giveUpAtMaxAttemptsDeletes() async throws {
-        fake.scrobbleError = URLError(.timedOut)
-        try insert(attempt: ScrobbleQueue.maxAttempts - 1)
-        #expect(await queue.processDue() == nil)
-        #expect(items.isEmpty)
+    @Test func retryableFailureNeverGivesUp() async throws {
+        fake.scrobbleError = URLError(.notConnectedToInternet)
+        let item = try insert(attempt: 200)
+        #expect(await queue.processDue() != nil)
+        #expect(items.count == 1)
+        #expect(item.attempt == 201)
+    }
+
+    @Test func pendingCountFollowsTheQueue() async throws {
+        queue.enqueue(Self.scrobble, for: "Last.fm")
+        queue.enqueue(Self.scrobble, for: "Last.fm")
+        #expect(queue.pendingCount == 2)
+        for item in items { item.nextAttempt = .distantPast }
+        _ = await queue.processDue()
+        #expect(queue.pendingCount == 0)
+    }
+
+    @Test func failuresAreReportedUntilASuccess() async throws {
+        fake.scrobbleError = URLError(.notConnectedToInternet)
+        queue.enqueue(Self.scrobble, for: "Last.fm")
+        #expect(queue.isFailing)
+        items.first?.nextAttempt = .distantPast
+        _ = await queue.processDue()
+        #expect(queue.isFailing)
+        fake.scrobbleError = nil
+        items.first?.nextAttempt = .distantPast
+        _ = await queue.processDue()
+        #expect(!queue.isFailing)
+    }
+
+    @Test func queuedLovesAreSentAndCounted() async {
+        let sent = Locked<[String]>([])
+        queue.love = { loved, artist, track in sent.mutate { $0.append("\(loved) \(artist) \(track)") } }
+        queue.enqueueLove(true, artist: "Artist", track: "Song")
+        #expect(queue.pendingLoves.count == 1)
+        queue.retryNow()
+        _ = await queue.processDue()
+        #expect(sent.value == ["true Artist Song"])
+        #expect(queue.pendingLoves.isEmpty)
+    }
+
+    @Test func newerLoveReplacesTheQueuedOne() {
+        queue.enqueueLove(true, artist: "Artist", track: "Song")
+        queue.enqueueLove(false, artist: "artist", track: "song")
+        #expect(queue.pendingLoves.map(\.loved) == [false])
+    }
+
+    @Test func failingLoveStaysQueued() async {
+        queue.love = { _, _, _ in throw URLError(.notConnectedToInternet) }
+        queue.enqueueLove(true, artist: "Artist", track: "Song")
+        queue.retryNow()
+        _ = await queue.processDue()
+        #expect(queue.pendingLoves.count == 1)
+        #expect(queue.isFailing)
+    }
+
+    @Test func retryNowMakesEverythingDue() throws {
+        try insert(due: .now.addingTimeInterval(3600))
+        queue.retryNow()
+        #expect(items.allSatisfy { $0.nextAttempt <= .now })
     }
 
     @Test func nonRetryableDrops() async throws {
@@ -133,10 +188,7 @@ import LastFM
         let item = try insert()
         _ = await queue.processDue()
         #expect(item.attempt == 1)
-        item.attempt = ScrobbleQueue.maxAttempts - 1
-        item.nextAttempt = .distantPast
-        _ = await queue.processDue()
-        #expect(items.isEmpty)
+        #expect(items.count == 1)
     }
 
     @Test func overlappingProcessCallsSubmitOnce() async throws {

@@ -11,7 +11,7 @@ import SwiftData
 
 func makeContainer() throws -> ModelContainer {
     try ModelContainer(
-        for: Schema([Correction.self, ManualCorrection.self, CachedArtist.self, Settings.self, QueuedScrobble.self]),
+        for: Schema([Correction.self, ManualCorrection.self, CachedArtist.self, Settings.self, QueuedScrobble.self, QueuedLove.self]),
         configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
     )
 }

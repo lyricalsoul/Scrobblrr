@@ -211,10 +211,12 @@ final class FakeRemote: RemoteSink {
 }
 #endif
 
-func fakePresence(settings: Settings, lastFM: LastFMScrobbler) -> PresenceCoordinator {
-    #if os(macOS)
-    PresenceCoordinator(settings: settings, discord: FakeDiscord(), remote: FakeRemote(), lastFM: lastFM, trackInfo: FakeEpistolares())
-    #else
-    PresenceCoordinator(settings: settings, lastFM: lastFM)
-    #endif
+#if os(macOS)
+func fakePresence(settings: Settings, lastFM: LastFMScrobbler, discord: FakeDiscord = FakeDiscord()) -> PresenceCoordinator {
+    PresenceCoordinator(settings: settings, discord: discord, remote: FakeRemote(), lastFM: lastFM, trackInfo: FakeEpistolares())
 }
+#else
+func fakePresence(settings: Settings, lastFM: LastFMScrobbler) -> PresenceCoordinator {
+    PresenceCoordinator(settings: settings, lastFM: lastFM)
+}
+#endif

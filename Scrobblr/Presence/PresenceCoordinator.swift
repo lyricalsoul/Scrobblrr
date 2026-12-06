@@ -10,9 +10,17 @@ import os
 
 nonisolated struct BroadcastKey: Equatable {
     let title, artist: String, album: String?, isPlaying: Bool, coverURL: URL?
+    let start: Date
 
-    init(_ info: GenericPlaybackInfo) {
+    init(_ info: GenericPlaybackInfo, at date: Date) {
         (title, artist, album, isPlaying, coverURL) = (info.title, info.artist, info.album, info.isPlaying, info.coverURL)
+        start = date.addingTimeInterval(-Double(info.elapsedTimeSeconds))
+    }
+
+    // elapsed is whole seconds, so only a jump past rounding counts as a seek
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        (lhs.title, lhs.artist, lhs.album, lhs.isPlaying, lhs.coverURL) == (rhs.title, rhs.artist, rhs.album, rhs.isPlaying, rhs.coverURL)
+            && abs(lhs.start.timeIntervalSince(rhs.start)) < 2
     }
 }
 
@@ -39,21 +47,27 @@ struct RelayState {
 final class PresenceCoordinator {
     private(set) var current: GenericPlaybackInfo?
     private(set) var coverURL: URL?
+    @ObservationIgnored private var coverLookupDone = false
+    @ObservationIgnored private var receivedAt = Date.distantPast
 
     @ObservationIgnored private let settings: Settings
     @ObservationIgnored private let lastFM: LastFMScrobbler
     @ObservationIgnored private var last: BroadcastKey?
 
     private var readyToBroadcast: GenericPlaybackInfo? {
-        guard let current, current.isPlaying, let coverURL else { return nil }
-        return current.withCoverURL(coverURL)
+        guard let current, current.isPlaying, coverURL != nil || coverLookupDone else { return nil }
+        let live = current.withElapsedTimeSeconds(current.elapsedTimeSeconds + Int(now().timeIntervalSince(receivedAt).rounded()))
+        return coverURL.map(live.withCoverURL) ?? live
     }
 
     var isLocalIdle: Bool { current?.isPlaying != true }
 
-    func broadcast(current: GenericPlaybackInfo?, coverURL: URL?) {
+    // waits for the cover lookup so a track isn't sent twice, once bare and once with art
+    func broadcast(current: GenericPlaybackInfo?, coverURL: URL?, coverLookupDone: Bool = false) {
         self.current = current
         self.coverURL = coverURL
+        self.coverLookupDone = coverLookupDone
+        receivedAt = now()
         update()
     }
 
@@ -127,7 +141,7 @@ final class PresenceCoordinator {
         }
 
         let info = readyToBroadcast ?? (isLocalIdle ? relay.driftCorrected(at: now()) : nil)
-        let key = info.map(BroadcastKey.init)
+        let key = info.map { BroadcastKey($0, at: now()) }
         guard key != last else { return }
         last = key
         discord.update(for: info, coverURL: info?.coverURL)
@@ -146,15 +160,18 @@ final class PresenceCoordinator {
         }
     }
     #else
-    init(settings: Settings, lastFM: LastFMScrobbler) {
+    @ObservationIgnored private let now: () -> Date
+
+    init(settings: Settings, lastFM: LastFMScrobbler, now: @escaping () -> Date = Date.init) {
         self.settings = settings
         self.lastFM = lastFM
+        self.now = now
     }
 
     private func update() {
-        guard settings.crossDevicePresenceEnabled, isLocalIdle || coverURL != nil else { return }
-        let info = coverURL.flatMap { current?.withCoverURL($0) }
-        let key = info.map(BroadcastKey.init)
+        guard settings.crossDevicePresenceEnabled, isLocalIdle || coverURL != nil || coverLookupDone else { return }
+        let info = isLocalIdle ? nil : readyToBroadcast
+        let key = info.map { BroadcastKey($0, at: now()) }
         guard key != last else { return }
         last = key
         lastFM.pushPresence(info, device: "ios")

@@ -15,6 +15,7 @@ final class ScrobblerManager {
     private(set) var current: GenericPlaybackInfo?
     private(set) var rawCurrent: GenericPlaybackInfo?
     private(set) var coverImageUrl: URL? = nil
+    @ObservationIgnored private var coverLookupDone = false
 
     private(set) var currentInfo: EpistolaresTrackInfo?
     private(set) var scrobblesCommitted = 0
@@ -183,7 +184,13 @@ final class ScrobblerManager {
         case .barrier(let continuation):
             return continuation.resume()
         }
-        presence.broadcast(current: current, coverURL: coverImageUrl)
+        broadcast()
+    }
+
+    // presence gets the live position so a resume or seek moves the progress bar
+    private func broadcast() {
+        let position = tracker.position(at: now())
+        presence.broadcast(current: current.map { $0.withElapsedTimeSeconds(position ?? $0.elapsedTimeSeconds) }, coverURL: coverImageUrl, coverLookupDone: coverLookupDone)
     }
 
     /// returns false when nothing changed
@@ -199,6 +206,7 @@ final class ScrobblerManager {
             pendingScrobble = scrobble
             currentInfo = nil
             coverImageUrl = nil
+            coverLookupDone = false
             current = scrobble.map(info.withMetadata(from:)) ?? info
             rawCurrent = info
             fetchTrackInfo(for: info, scrobble: scrobble)
@@ -260,6 +268,7 @@ final class ScrobblerManager {
         rawCurrent = nil
         currentInfo = nil
         coverImageUrl = nil
+        coverLookupDone = false
     }
 
     func isLoved(_ track: GenericPlaybackInfo) -> Bool {
@@ -311,9 +320,13 @@ final class ScrobblerManager {
                 if resolvedCover != self.coverImageUrl {
                     self.coverImageUrl = resolvedCover
                 }
-                self.presence.broadcast(current: self.current, coverURL: self.coverImageUrl)
+                self.coverLookupDone = true
+                self.broadcast()
             } catch {
                 Logger.epistolares.error("Couldn't fetch track info: \(error.localizedDescription, privacy: .public)")
+                guard !(error is CancellationError), self.rawCurrent?.id == info.id else { return }
+                self.coverLookupDone = true
+                self.broadcast()
             }
         }
     }

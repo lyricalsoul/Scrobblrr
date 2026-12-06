@@ -222,6 +222,36 @@ import LastFM
         #expect(!manager.isLoved(track))
     }
 
+    #if os(macOS)
+    @Test func trackWithoutTrackInfoStillReachesDiscord() async {
+        let discord = FakeDiscord()
+        let manager = ScrobblerManager(modelContainer: container, settings: settings, lastFM: lastFM, trackInfo: epistolares, presence: fakePresence(settings: settings, lastFM: lastFM, discord: discord), sleep: sleeper.sleep)
+        manager.update(info())
+        await manager.settle()
+        #expect(await waitUntil { discord.updates.last?.info?.title == "Song" })
+    }
+    #endif
+
+    @Test func seekUpdatesThePosition() async {
+        let manager = make()
+        manager.update(info(elapsed: 0))
+        await manager.settle()
+        manager.update(info(elapsed: 120))
+        await manager.settle()
+        #expect(manager.presence.current?.elapsedTimeSeconds == 120)
+    }
+
+    @Test func resumeUpdatesThePosition() async {
+        let manager = make()
+        manager.update(info(elapsed: 0))
+        await manager.settle()
+        manager.update(info(elapsed: 40, playing: false))
+        await manager.settle()
+        manager.update(info(elapsed: 40))
+        await manager.settle()
+        #expect(manager.presence.current?.elapsedTimeSeconds == 40)
+    }
+
     @Test func rejectedLoveReverts() async {
         transport.state.mutate { $0.loveError = LastFMError.LastFMServiceError(LastFMServiceErrorType(rawValue: 6)!, "invalid") }
         let manager = make()

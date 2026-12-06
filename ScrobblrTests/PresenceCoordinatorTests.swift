@@ -40,12 +40,28 @@ private let cover = URL(string: "https://example.com/a.jpg")!
         try JSONDecoder().decode(EpistolaresTrackInfo.self, from: Data(#"{"track":{"name":"\#(name)","listeners":1,"scrobbles":2,"tags":[]},"artist":{"name":"A","listeners":1,"scrobbles":2}}"#.utf8))
     }
 
-    @Test func identicalBroadcastsSentOnce() {
+    @Test func continuingPlaybackSentOnce() {
         let presence = make()
         presence.broadcast(current: info(elapsed: 10), coverURL: cover)
-        presence.broadcast(current: info(elapsed: 20), coverURL: cover)
+        clock.mutate { $0.addTimeInterval(10) }
+        presence.broadcast(current: info(elapsed: 21), coverURL: cover)
         #expect(discord.updates.count == 1)
         #expect(discord.updates.first?.coverURL == cover)
+    }
+
+    @Test func laterRelayUpdateDoesNotResendLocalTrack() {
+        let presence = make()
+        presence.broadcast(current: info(elapsed: 10), coverURL: cover)
+        clock.mutate { $0.addTimeInterval(6) }
+        relay(presence)
+        #expect(discord.updates.count == 1)
+    }
+
+    @Test func seekResends() {
+        let presence = make()
+        presence.broadcast(current: info(elapsed: 10), coverURL: cover)
+        presence.broadcast(current: info(elapsed: 120), coverURL: cover)
+        #expect(discord.updates.map { $0.info?.elapsedTimeSeconds } == [10, 120])
     }
 
     @Test func changedCoverResends() {
@@ -122,6 +138,13 @@ private let cover = URL(string: "https://example.com/a.jpg")!
         #expect(remote.starts == ["tester:pk"])
     }
 
+    @Test func playingWithoutCoverBroadcastsOnceLookupIsDone() {
+        let presence = make()
+        presence.broadcast(current: info(), coverURL: nil, coverLookupDone: true)
+        #expect(discord.updates.last?.info?.title == "Song")
+        #expect(discord.updates.last?.coverURL == nil)
+    }
+
     @Test func playingWithoutCoverNotBroadcast() {
         let presence = make()
         relay(presence)
@@ -194,15 +217,33 @@ private let cover = URL(string: "https://example.com/a.jpg")!
     }
 
     @Test func pushOnlyWhenKeyChanges() async {
-        let presence = PresenceCoordinator(settings: settings, lastFM: lastFM)
+        let clock = Locked(Date(timeIntervalSince1970: 1_000_000))
+        let presence = PresenceCoordinator(settings: settings, lastFM: lastFM, now: { clock.value })
         presence.broadcast(current: info(elapsed: 10), coverURL: cover)
         #expect(await waitUntil { pushes.count == 1 })
+        clock.mutate { $0.addTimeInterval(10) }
         presence.broadcast(current: info(elapsed: 20), coverURL: cover)
         #expect(await noPushBeyond(1))
         presence.broadcast(current: info(playing: false), coverURL: cover)
         #expect(await waitUntil { pushes.count == 2 })
         #expect(pushes.first??.coverURL == cover)
         #expect(pushes.last! == nil)
+    }
+
+    @Test func seekPushesAgain() async {
+        let presence = PresenceCoordinator(settings: settings, lastFM: lastFM, now: { Date(timeIntervalSince1970: 1_000_000) })
+        presence.broadcast(current: info(elapsed: 10), coverURL: cover)
+        #expect(await waitUntil { pushes.count == 1 })
+        presence.broadcast(current: info(elapsed: 120), coverURL: cover)
+        #expect(await waitUntil { pushes.count == 2 })
+        #expect(pushes.last??.elapsedTimeSeconds == 120)
+    }
+
+    @Test func coverlessTrackPushesOnceLookupIsDone() async {
+        let presence = PresenceCoordinator(settings: settings, lastFM: lastFM)
+        presence.broadcast(current: info(), coverURL: nil, coverLookupDone: true)
+        #expect(await waitUntil { pushes.count == 1 })
+        #expect(pushes.first??.title == "Song")
     }
 
     @Test func playingWithoutCoverDoesNotPush() async {

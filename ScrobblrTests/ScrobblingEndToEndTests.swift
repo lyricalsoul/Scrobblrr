@@ -69,6 +69,28 @@ import LastFM
         #expect(await waitUntil { epistolares.state.value.trackInfoCalls.count == 2 })
     }
 
+    @Test func olderTrackInfoDoesNotReplaceNewer() async throws {
+        let gate = Gate()
+        let calls = Locked(0)
+        let old = try trackInfo("Old"), new = try trackInfo("New")
+        epistolares.state.mutate {
+            $0.trackInfoHandler = { _ in
+                guard calls.mutate({ $0 += 1; return $0 }) == 1 else { return new }
+                await gate.wait()
+                return old
+            }
+        }
+        let manager = make()
+        await playToThreshold(manager)
+        #expect(await waitUntil { manager.displayTrackInfo?.track.name == "New" })
+        gate.open()
+        #expect(await !waitUntil(timeout: .milliseconds(200)) { manager.displayTrackInfo?.track.name == "Old" })
+    }
+
+    func trackInfo(_ name: String) throws -> EpistolaresTrackInfo {
+        try JSONDecoder().decode(EpistolaresTrackInfo.self, from: Data(#"{"track":{"name":"\#(name)","listeners":1,"scrobbles":2,"tags":[]},"artist":{"name":"A","listeners":1,"scrobbles":2}}"#.utf8))
+    }
+
     @Test func failedScrobbleKeepsTheCache() async {
         transport.state.mutate { $0.scrobbleError = URLError(.notConnectedToInternet) }
         let manager = make()
@@ -249,6 +271,20 @@ import LastFM
         #expect(await waitUntil { discord.updates.last?.info?.title == "Song" })
     }
     #endif
+
+    @Test func skippingPastTracksOnlyAnnouncesTheLatest() async {
+        let gate = Gate()
+        transport.state.mutate { $0.gate = { await gate.wait() } }
+        let manager = make()
+        manager.update(info("A"))
+        _ = await waitUntil { transport.state.value.nowPlaying.count == 1 }
+        manager.update(info("B"))
+        manager.update(info("C"))
+        _ = await waitUntil { manager.current?.title == "C" }
+        gate.open()
+        await manager.settle()
+        #expect(transport.state.value.nowPlaying.map(\.scrobble.track) == ["A", "C"])
+    }
 
     @Test func seekUpdatesThePosition() async {
         let manager = make()

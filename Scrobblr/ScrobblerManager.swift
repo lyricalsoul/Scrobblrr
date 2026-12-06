@@ -272,6 +272,7 @@ final class ScrobblerManager {
     private func stop() {
         announcedNowPlaying = nil
         scrobbleTask?.cancel()
+        trackInfoTask?.cancel()
         tracker.reset()
         playGeneration += 1
         pendingScrobble = nil
@@ -314,8 +315,12 @@ final class ScrobblerManager {
         onLovedChange(change)
     }
 
+    @ObservationIgnored private var trackInfoTask: Task<Void, Never>?
+
+    // only the latest fetch may apply, so a slow older one can't overwrite it
     private func fetchTrackInfo(for info: GenericPlaybackInfo, scrobble: Scrobble?) {
-        Task { [weak self] in
+        trackInfoTask?.cancel()
+        trackInfoTask = Task { [weak self] in
             guard let self else { return }
             let artist = scrobble?.artist ?? info.artist
             do {
@@ -326,7 +331,7 @@ final class ScrobblerManager {
                     albumArtist: artist == info.artist ? nil : info.artist,
                     username: self.lastFM.username
                 )
-                guard self.rawCurrent?.id == info.id else { return }
+                guard !Task.isCancelled, self.rawCurrent?.id == info.id else { return }
                 self.currentInfo = fetchedInfo
                 let resolvedCover = fetchedInfo.album?.cover?.url() ?? fetchedInfo.artist.cover?.url()
                 if resolvedCover != self.coverImageUrl {
@@ -335,8 +340,8 @@ final class ScrobblerManager {
                 self.coverLookupDone = true
                 self.broadcast()
             } catch {
+                guard !Task.isCancelled, self.rawCurrent?.id == info.id else { return }
                 Logger.epistolares.error("Couldn't fetch track info: \(error.localizedDescription, privacy: .public)")
-                guard !(error is CancellationError), self.rawCurrent?.id == info.id else { return }
                 self.coverLookupDone = true
                 self.broadcast()
             }
@@ -346,9 +351,12 @@ final class ScrobblerManager {
     /// sends now playing in order without holding up playback events, then schedules the commit
     private func announceAndSchedule(_ info: GenericPlaybackInfo) {
         if let scrobble = pendingScrobble {
+            let generation = playGeneration
             nowPlayingTask = Task { [weak self, previous = nowPlayingTask] in
                 await previous?.value
-                await self?.sendNowPlaying(scrobble)
+                // skipped past while waiting, the newer track announces itself
+                guard let self, self.playGeneration == generation else { return }
+                await self.sendNowPlaying(scrobble)
             }
         }
         scheduleCommit(for: info)

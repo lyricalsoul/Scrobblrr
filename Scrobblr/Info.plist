@@ -15,16 +15,27 @@
 			</array>
 		</dict>
 	</array>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Last.fm</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>last f m</string>
+			<key>INPreferredForAppShortcuts</key>
+			<true/>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSUIElement</key>
 	<true/>
-	<key>SUFeedURL</key>
-	<string>https://lyricalsoul.io/scrobblrr/appcast.xml</string>
-    <key>SUPublicEDKey</key>
-    <string>07CUpjwhFYuSFRY1Kv5mvQcxMsQjZmLZ+WvolWcFl8s=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
+	<key>SUFeedURL</key>
+	<string>https://lyricalsoul.io/scrobblrr/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>07CUpjwhFYuSFRY1Kv5mvQcxMsQjZmLZ+WvolWcFl8s=</string>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 	<key>UIBackgroundModes</key>

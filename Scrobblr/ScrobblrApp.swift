@@ -48,6 +48,7 @@ import Sentry
             manager.onLastFMChange = WidgetSync.update
             manager.onLovedChange = WidgetSync.setLoved
             AppDependencyManager.shared.add(dependency: manager as any TrackLoving)
+            AppDependencyManager.shared.add(dependency: manager)
             WidgetSync.update(username: manager.lastFM.username)
         }
         #if DEBUG

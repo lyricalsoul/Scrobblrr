@@ -135,6 +135,10 @@ struct PresenceRegistration: Decodable {
     let pushKey: String
 }
 
+enum ChartType: String {
+    case artist, album, track
+}
+
 struct ChartPage: Decodable {
     let items: [ChartItem]
 }
@@ -278,6 +282,11 @@ nonisolated struct Epistolares: EpistolaresAPI {
 
     func userChartsAll(username: String, period: LastFMPeriod, limit: Int = 50) async throws -> AllCharts {
         try await get("/user/charts/all", query: Self.query(("username", username), ("period", period.apiValue), ("limit", String(limit))))
+    }
+
+    func topChart(_ type: ChartType, username: String, period: LastFMPeriod, limit: Int) async throws -> [ChartItem] {
+        let page: ChartPage = try await get("/user/charts", query: Self.query(("username", username), ("type", type.rawValue), ("period", period.apiValue), ("limit", String(limit))))
+        return page.items
     }
 
     func recentTracks(username: String, limit: Int, page: Int) async throws -> EpistolaresRecentTracks {

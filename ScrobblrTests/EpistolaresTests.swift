@@ -104,6 +104,16 @@ import Foundation
         #expect((json["info"] as? [String: Any])?["title"] as? String == "S")
     }
 
+    @Test func topArtistsAsksForTheArtistChart() async throws {
+        let (api, session) = Self.make(body: Data(#"{"page":1,"totalPages":1,"total":1,"items":[{"id":"a","name":"Mefjus","artist":null,"cover":null,"playCount":12}]}"#.utf8))
+        let artists = try await api.topChart(.artist, username: "u", period: .threeMonths, limit: 3)
+        #expect(artists.map(\.name) == ["Mefjus"])
+        let url = try #require(StubURLProtocol.requests(of: session).first?.request.url)
+        #expect(url.path.hasSuffix("/user/charts"))
+        let query = Set(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? [])
+        #expect(query.isSuperset(of: [URLQueryItem(name: "type", value: "artist"), URLQueryItem(name: "period", value: "3month"), URLQueryItem(name: "limit", value: "3")]))
+    }
+
     @Test func chartsQueryHasPeriodAndLimit() async throws {
         let page = #"{"page":1,"totalPages":1,"total":0,"items":[]}"#
         let (api, session) = Self.make(body: Data(#"{"artists":\#(page),"albums":\#(page),"tracks":\#(page)}"#.utf8))

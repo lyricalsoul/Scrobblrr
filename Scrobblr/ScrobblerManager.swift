@@ -29,6 +29,12 @@ final class ScrobblerManager {
     var displayTrackInfo: EpistolaresTrackInfo? { currentInfo }
     #endif
 
+    #if os(macOS)
+    var nowScrobbling: GenericPlaybackInfo? { displayInfo }
+    #else
+    var nowScrobbling: GenericPlaybackInfo? { current }
+    #endif
+
     var currentTrackScrobbles: Int? { displayTrackInfo?.track.userScrobbles?.playCount }
     var currentAlbumScrobbles: Int? { displayTrackInfo?.album?.userScrobbles?.playCount }
     var currentArtistScrobbles: Int? { displayTrackInfo?.artist.userScrobbles?.playCount }

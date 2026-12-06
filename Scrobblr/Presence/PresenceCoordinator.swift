@@ -63,6 +63,18 @@ final class PresenceCoordinator {
     var isLocalIdle: Bool { current?.isPlaying != true }
 
     // waits for the cover lookup so a track isn't sent twice, once bare and once with art
+    // the presence toggles take effect right away instead of on the next playback event
+    private func observeSettings() {
+        withObservationTracking {
+            _ = (settings.discordPresenceEnabled, settings.receiveCrossDevicePresenceEnabled, settings.crossDevicePresenceEnabled)
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.observeSettings()
+                self?.update()
+            }
+        }
+    }
+
     func broadcast(current: GenericPlaybackInfo?, coverURL: URL?, coverLookupDone: Bool = false) {
         self.current = current
         self.coverURL = coverURL
@@ -87,6 +99,7 @@ final class PresenceCoordinator {
         self.trackInfo = trackInfo
         self.now = now
         update()
+        observeSettings()
     }
 
     static func live(settings: Settings, discord: DiscordPresence, lastFM: LastFMScrobbler, trackInfo: any EpistolaresAPI) -> PresenceCoordinator {
@@ -166,11 +179,12 @@ final class PresenceCoordinator {
         self.settings = settings
         self.lastFM = lastFM
         self.now = now
+        observeSettings()
     }
 
     private func update() {
-        guard settings.crossDevicePresenceEnabled, isLocalIdle || coverURL != nil || coverLookupDone else { return }
-        let info = isLocalIdle ? nil : readyToBroadcast
+        guard isLocalIdle || coverURL != nil || coverLookupDone || !settings.crossDevicePresenceEnabled else { return }
+        let info = isLocalIdle || !settings.crossDevicePresenceEnabled ? nil : readyToBroadcast
         let key = info.map { BroadcastKey($0, at: now()) }
         guard key != last else { return }
         last = key

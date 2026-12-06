@@ -72,6 +72,15 @@ private let cover = URL(string: "https://example.com/a.jpg")!
         #expect(discord.updates.map(\.coverURL) == [cover, other])
     }
 
+    @Test func togglingDiscordAppliesRightAway() async {
+        let presence = make()
+        presence.broadcast(current: info(), coverURL: cover)
+        settings.discordPresenceEnabled = false
+        #expect(await waitUntil { discord.stops == 1 })
+        settings.discordPresenceEnabled = true
+        #expect(await waitUntil { discord.updates.count == 2 && discord.updates.last?.info?.title == "Song" })
+    }
+
     @Test func disablingDiscordStopsSinksAndClearsRelay() {
         let presence = make()
         relay(presence)
@@ -253,6 +262,15 @@ private let cover = URL(string: "https://example.com/a.jpg")!
         presence.broadcast(current: info(), coverURL: cover)
         #expect(await waitUntil { pushes.count == 1 })
         #expect(pushes.first??.coverURL == cover)
+    }
+
+    @Test func turningSharingOffClearsTheSharedTrack() async {
+        let presence = PresenceCoordinator(settings: settings, lastFM: lastFM)
+        presence.broadcast(current: info(), coverURL: cover)
+        #expect(await waitUntil { pushes.count == 1 })
+        settings.crossDevicePresenceEnabled = false
+        #expect(await waitUntil { pushes.count == 2 })
+        #expect(pushes.last! == nil)
     }
 
     @Test func pushDisabledSettingSkips() async {

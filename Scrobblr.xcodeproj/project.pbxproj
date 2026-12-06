@@ -1071,10 +1071,11 @@
 				CODE_SIGN_ENTITLEMENTS = "Scrobblrr Widget/Scrobblrr Widget.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Scrobblrr Widget/Scrobblrr Widget-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Scrobblrr Widget/Info.plist";
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Scrobblrr Widget";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1084,7 +1085,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.lyricalsoul.Scrobblrr.Scrobblrr-Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -1109,10 +1110,11 @@
 				CODE_SIGN_ENTITLEMENTS = "Scrobblrr Widget/Scrobblrr Widget.entitlements";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Scrobblrr Widget/Scrobblrr Widget-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = 9BJLQFBQT9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Scrobblrr Widget/Info.plist";
+				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Scrobblrr Widget";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
@@ -1122,7 +1124,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.lyricalsoul.Scrobblrr.Scrobblrr-Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;

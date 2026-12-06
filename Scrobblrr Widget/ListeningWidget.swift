@@ -285,6 +285,7 @@ enum RecentTracksLoader {
 
     private struct Fetched {
         let tracks: [WidgetTrack]
+        let username: String
         let playing: Int?
         let at: Date
         var servedLove: Date?
@@ -295,26 +296,27 @@ enum RecentTracksLoader {
 
     static func entry() async -> ListeningEntry {
         guard let username = WidgetSync.username else { return .signedOut }
-        let override = WidgetSync.lovedOverride
+        let changes = WidgetSync.lovedChanges
+        let cached = last.withLock { $0 }.flatMap { $0.username == username ? $0 : nil }
         // a reload caused by a love only needs the new state, but later reloads must refetch
         let reusable = last.withLock { cached -> Fetched? in
-            guard let override, let fetched = cached, override.at > (fetched.servedLove ?? fetched.at), Date.now.timeIntervalSince(fetched.at) < 5 * 60 else { return nil }
-            cached?.servedLove = override.at
+            guard let newest = changes.last, let fetched = cached, fetched.username == username,
+                  newest.at > (fetched.servedLove ?? fetched.at), Date.now.timeIntervalSince(fetched.at) < 5 * 60 else { return nil }
+            cached?.servedLove = newest.at
             return fetched
         }
-        if let reusable { return entry(from: reusable, applying: override) }
+        if let reusable { return entry(from: reusable, applying: changes) }
         guard let fetched = await fetch(username: username) else {
-            return last.withLock { $0 }.map { entry(from: $0, applying: override) } ?? ListeningEntry(nowPlaying: nil, recent: [])
+            return cached.map { entry(from: $0, applying: changes) } ?? ListeningEntry(nowPlaying: nil, recent: [])
         }
         last.withLock { $0 = fetched }
-        return entry(from: fetched, applying: override)
+        return entry(from: fetched, applying: changes)
     }
 
-    private static func entry(from fetched: Fetched, applying override: LovedChange?) -> ListeningEntry {
+    private static func entry(from fetched: Fetched, applying changes: [LovedChange]) -> ListeningEntry {
         let tracks = fetched.tracks.map { track in
-            guard let override, override.matches(track: track.title, artist: track.artist) else { return track }
             var copy = track
-            copy.loved = override.loved
+            copy.loved = changes.loved(track: track.title, artist: track.artist) ?? track.loved
             return copy
         }
         return ListeningEntry(
@@ -341,7 +343,7 @@ enum RecentTracksLoader {
                 }
                 return await group.reduce(into: [:]) { $0[$1.0] = $1.1 }
             }
-            return Fetched(tracks: items.indices.compactMap { tracks[$0] }, playing: items.firstIndex(where: \.nowPlaying), at: .now)
+            return Fetched(tracks: items.indices.compactMap { tracks[$0] }, username: username, playing: items.firstIndex(where: \.nowPlaying), at: .now)
         } catch {
             return nil
         }

@@ -247,6 +247,16 @@ func historyItem(_ title: String = "Song", artist: String = "Artist", at seconds
         #expect(history.entries.first?.loved == true)
     }
 
+    @Test func refreshKeepsEveryRecentLove() async {
+        let api = FakeEpistolares()
+        api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 2), historyItem("b", at: 1)]) }
+        let history = model(api)
+        await history.refresh()
+        for entry in history.entries { history.apply(LovedChange(track: entry.title, artist: entry.artist, loved: true)) }
+        await history.refresh()
+        #expect(history.entries.map(\.loved) == [true, true])
+    }
+
     @Test func setLovedRevertsWhenLastFMFails() async {
         let api = FakeEpistolares()
         api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 1)]) }

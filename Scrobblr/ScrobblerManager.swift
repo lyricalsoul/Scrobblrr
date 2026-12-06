@@ -19,6 +19,7 @@ final class ScrobblerManager {
     private(set) var currentInfo: EpistolaresTrackInfo?
     private(set) var scrobblesCommitted = 0
     private(set) var lovedOverride: LovedChange?
+    private var lovedChanges: [LovedChange] = []
 
     #if os(macOS)
     var displayInfo: GenericPlaybackInfo? { presence.displayInfo }
@@ -130,6 +131,7 @@ final class ScrobblerManager {
             await submit(scrobble, to: service)
         }
         scrobblesCommitted += 1
+        announcedNowPlaying = nil
         onLastFMChange(lastFM.username)
     }
 
@@ -141,6 +143,8 @@ final class ScrobblerManager {
         lastFM.signOut()
         queue.clear()
         announcedNowPlaying = nil
+        lovedChanges = []
+        lovedOverride = nil
         onLastFMChange(nil)
     }
 
@@ -245,6 +249,7 @@ final class ScrobblerManager {
     }
 
     private func stop() {
+        announcedNowPlaying = nil
         scrobbleTask?.cancel()
         tracker.reset()
         playGeneration += 1
@@ -257,25 +262,28 @@ final class ScrobblerManager {
     }
 
     func isLoved(_ track: GenericPlaybackInfo) -> Bool {
-        if let lovedOverride, lovedOverride.matches(track: track.title, artist: track.artist) { return lovedOverride.loved }
-        return displayTrackInfo?.track.userScrobbles?.loved ?? false
+        lovedChanges.loved(track: track.title, artist: track.artist) ?? displayTrackInfo?.track.userScrobbles?.loved ?? false
     }
 
     func setLoved(_ loved: Bool, artist: String, track: String) async throws {
         let change = LovedChange(track: track, artist: artist, loved: loved)
-        lovedOverride = change
-        onLovedChange(change)
+        // siri and the widget can send the state a track already has, so a failure restores what was there
+        let playing = nowScrobbling.flatMap { change.matches(track: $0.title, artist: $0.artist) ? $0 : nil }
+        let previous = playing.map(isLoved) ?? lovedChanges.loved(track: track, artist: artist) ?? !loved
+        record(change)
         do {
             try await lastFM.setLoved(loved, artist: artist, track: track)
         } catch {
             // a newer change already replaced this one
-            if lovedOverride == change {
-                let revert = LovedChange(track: track, artist: artist, loved: !loved)
-                lovedOverride = revert
-                onLovedChange(revert)
-            }
+            if lovedChanges.contains(change) { record(LovedChange(track: track, artist: artist, loved: previous)) }
             throw error
         }
+    }
+
+    private func record(_ change: LovedChange) {
+        lovedChanges = lovedChanges.adding(change)
+        lovedOverride = change
+        onLovedChange(change)
     }
 
     private func fetchTrackInfo(for info: GenericPlaybackInfo, scrobble: Scrobble?) {

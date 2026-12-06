@@ -196,6 +196,32 @@ import LastFM
         #expect(transport.state.value.loved.map(\.loved) == [true])
     }
 
+    @Test func lovingAnotherTrackKeepsTheFirst() async throws {
+        let manager = make()
+        let first = info("First"), second = info("Second")
+        try await manager.setLoved(true, artist: first.artist, track: first.title)
+        try await manager.setLoved(true, artist: second.artist, track: second.title)
+        #expect(manager.isLoved(first))
+        #expect(manager.isLoved(second))
+    }
+
+    @Test func failedLoveRestoresTheEarlierState() async throws {
+        let manager = make()
+        let track = info()
+        try await manager.setLoved(true, artist: track.artist, track: track.title)
+        transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
+        await #expect(throws: URLError.self) { try await manager.setLoved(true, artist: track.artist, track: track.title) }
+        #expect(manager.isLoved(track))
+    }
+
+    @Test func signingOutForgetsLoves() async throws {
+        let manager = make()
+        let track = info()
+        try await manager.setLoved(true, artist: track.artist, track: track.title)
+        manager.signOut()
+        #expect(!manager.isLoved(track))
+    }
+
     @Test func failedLoveReverts() async {
         transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
         let manager = make()
@@ -260,5 +286,7 @@ import LastFM
         #expect(updates.value == 1)
         await manager.commit(scrobble)
         #expect(updates.value == 2)
+        await manager.sendNowPlaying(scrobble)
+        #expect(updates.value == 3)
     }
 }

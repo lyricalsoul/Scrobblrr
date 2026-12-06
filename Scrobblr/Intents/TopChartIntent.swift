@@ -35,7 +35,7 @@ enum ChartPeriod: String, AppEnum {
         .month: "this month",
         .threeMonths: "in the last 3 months",
         .sixMonths: "in the last 6 months",
-        .year: "this year",
+        .year: DisplayRepresentation(title: "in the last 12 months", synonyms: ["this year", "this past year"]),
         .allTime: "of all time",
     ]
 

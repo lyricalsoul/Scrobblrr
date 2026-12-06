@@ -30,7 +30,7 @@ final class RecentHistoryModel {
     @ObservationIgnored private var isLoadingMore = false
     @ObservationIgnored private var inFlight = 0
     @ObservationIgnored private var generation = 0
-    @ObservationIgnored private var lovedChange: LovedChange?
+    @ObservationIgnored private var lovedChanges: [LovedChange] = []
 
     init(api: any EpistolaresAPI = Epistolares(), username: @escaping () -> String?, pageSize: Int = 50, setLoved: @escaping (Bool, String, String) async throws -> Void = { _, _, _ in }) {
         self.api = api
@@ -89,7 +89,7 @@ final class RecentHistoryModel {
 
     /// marks a love made elsewhere, and keeps it over stale pages while epistolares catches up
     func apply(_ change: LovedChange) {
-        lovedChange = change
+        lovedChanges = lovedChanges.adding(change)
         entries = withLovedChange(entries)
     }
 
@@ -98,8 +98,7 @@ final class RecentHistoryModel {
     }
 
     private func withLovedChange(_ entries: [HistoryEntry]) -> [HistoryEntry] {
-        guard let lovedChange, Date.now.timeIntervalSince(lovedChange.at) < LovedChange.trustedFor else { return entries }
-        return entries.map { var copy = $0; if lovedChange.matches(track: copy.title, artist: copy.artist) { copy.loved = lovedChange.loved }; return copy }
+        entries.map { var copy = $0; copy.loved = lovedChanges.loved(track: copy.title, artist: copy.artist) ?? copy.loved; return copy }
     }
 
     private func fetch(page: Int, as username: String, failure: Failure?) async -> EpistolaresRecentTracks? {

@@ -25,20 +25,19 @@ nonisolated enum WidgetSync {
 
     static var username: String? { defaults?.string(forKey: usernameKey) }
 
-    static var lovedOverride: LovedChange? {
-        guard let data = defaults?.data(forKey: lovedKey),
-              let value = try? JSONDecoder().decode(LovedChange.self, from: data),
-              Date.now.timeIntervalSince(value.at) < LovedChange.trustedFor else { return nil }
-        return value
+    static var lovedChanges: [LovedChange] {
+        guard let data = defaults?.data(forKey: lovedKey), let changes = try? JSONDecoder().decode([LovedChange].self, from: data) else { return [] }
+        return changes.filter(\.isTrusted)
     }
 
     static func update(username: String?) {
+        if username == nil { defaults?.removeObject(forKey: lovedKey) }
         defaults?.set(username, forKey: usernameKey)
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
     }
 
     static func setLoved(_ change: LovedChange) {
-        defaults?.set(try? JSONEncoder().encode(change), forKey: lovedKey)
+        defaults?.set(try? JSONEncoder().encode(lovedChanges.adding(change)), forKey: lovedKey)
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
     }
 }

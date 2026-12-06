@@ -22,23 +22,7 @@ final class MediaModel {
         self.manager = manager
 
         mediaController.onTrackInfoReceived = { [weak self] trackInfo in
-            guard let self else { return }
-            guard let payload = trackInfo?.payload, let title = payload.title, let artist = payload.artist else {
-                self.manager.update(nil)
-                return
-            }
-            
-            guard payload.bundleIdentifier == "com.apple.Music" else { return }
-
-            let info = GenericPlaybackInfo(
-                title: title,
-                artist: artist,
-                album: payload.album,
-                durationSeconds: Int((payload.durationMicros ?? 0) / 1_000_000),
-                elapsedTimeSeconds: Int(payload.currentElapsedTime ?? (payload.elapsedTimeMicros ?? 0) / 1_000_000),
-                isPlaying: payload.isPlaying ?? false
-            )
-            self.manager.update(info)
+            self?.manager.update(trackInfo.flatMap { Self.playback(from: $0.payload) })
         }
 
         mediaController.onListenerTerminated = { [weak self] in
@@ -46,6 +30,19 @@ final class MediaModel {
         }
 
         mediaController.startListening()
+    }
+
+    // another app taking over now playing means music has stopped being the source
+    static func playback(from payload: TrackInfo.Payload) -> GenericPlaybackInfo? {
+        guard payload.bundleIdentifier == "com.apple.Music", let title = payload.title, let artist = payload.artist else { return nil }
+        return GenericPlaybackInfo(
+            title: title,
+            artist: artist,
+            album: payload.album,
+            durationSeconds: Int((payload.durationMicros ?? 0) / 1_000_000),
+            elapsedTimeSeconds: Int(payload.currentElapsedTime ?? (payload.elapsedTimeMicros ?? 0) / 1_000_000),
+            isPlaying: payload.isPlaying ?? false
+        )
     }
 
     deinit {

@@ -34,6 +34,7 @@
 		B1000000000000000000AA1A /* RemotePresenceClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1A /* RemotePresenceClientTests.swift */; };
 		B1000000000000000000AA1B /* StaleEntryMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1B /* StaleEntryMonitorTests.swift */; };
 		B1000000000000000000AA1C /* MediaModelIOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA1C /* MediaModelIOSTests.swift */; };
+		A1000000000000000000AB33 /* MediaModelMacTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AB32 /* MediaModelMacTests.swift */; };
 		B1000000000000000000AA20 /* DittoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA20 /* DittoTests.swift */; };
 		B1000000000000000000AA21 /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000AA21 /* KeychainTests.swift */; };
 		C62AA8C3F5DB5C6DC0ADE277 /* CorrectionRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F47B286EA474F5F83CC474 /* CorrectionRulesTests.swift */; };
@@ -42,6 +43,7 @@
 		D55E765730C4DBAC003DF072 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D55E765630C4DBAC003DF072 /* WidgetKit.framework */; };
 		D55E765930C4DBAC003DF072 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D55E765830C4DBAC003DF072 /* SwiftUI.framework */; };
 		D55E766430C4DBAD003DF072 /* Scrobblrr WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D55E765530C4DBAC003DF072 /* Scrobblrr WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A1000000000000000000AB34 /* MediaRemoteAdapter in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D5962ABF2FE4BF9B00E4D3B4 /* MediaRemoteAdapter */; };
 		D561310E2FE4C5A9005C1B3B /* MediaRemoteAdapter in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = D5962ABF2FE4BF9B00E4D3B4 /* MediaRemoteAdapter */; };
 		D561318E2FE4D405005C1B3B /* Scrobblrr.icon in Resources */ = {isa = PBXBuildFile; fileRef = D561318D2FE4D405005C1B3B /* Scrobblrr.icon */; };
 		D57D8BD62FF3117500CAB313 /* CachedAsyncImage in Frameworks */ = {isa = PBXBuildFile; productRef = D57D8BD52FF3117500CAB313 /* CachedAsyncImage */; };
@@ -130,6 +132,7 @@
 		A1000000000000000000AA1A /* RemotePresenceClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePresenceClientTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA1B /* StaleEntryMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaleEntryMonitorTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA1C /* MediaModelIOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaModelIOSTests.swift; sourceTree = "<group>"; };
+		A1000000000000000000AB32 /* MediaModelMacTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaModelMacTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA20 /* DittoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DittoTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AA21 /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
 		A1000000000000000000AB30 /* IntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentTests.swift; sourceTree = "<group>"; };
@@ -236,6 +239,7 @@
 		467C961D2F9B229ACFB8F993 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				A1000000000000000000AB34 /* MediaRemoteAdapter in Frameworks */,
 			);
 		};
 		D523E9942FF3507A00E41B9C /* Frameworks */ = {
@@ -301,6 +305,7 @@
 				A1000000000000000000AA1A /* RemotePresenceClientTests.swift */,
 				A1000000000000000000AA19 /* BackoffTests.swift */,
 				A1000000000000000000AA1C /* MediaModelIOSTests.swift */,
+				A1000000000000000000AB32 /* MediaModelMacTests.swift */,
 				A1000000000000000000AA1B /* StaleEntryMonitorTests.swift */,
 				A1000000000000000000AA12 /* LastFMScrobblerTests.swift */,
 				21D2654900A82B1B94EDC19A /* CachedArtistTests.swift */,
@@ -440,6 +445,9 @@
 				1917795436B0FA40E12B6C55 /* PBXTargetDependency */,
 			);
 			name = ScrobblrTests;
+			packageProductDependencies = (
+				D5962ABF2FE4BF9B00E4D3B4 /* MediaRemoteAdapter */,
+			);
 			productName = ScrobblrTests;
 			productReference = 5BE99EB6AB3AA8D518458B9F /* ScrobblrTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -586,6 +594,7 @@
 				B1000000000000000000AA1A /* RemotePresenceClientTests.swift in Sources */,
 				B1000000000000000000AA19 /* BackoffTests.swift in Sources */,
 				B1000000000000000000AA1C /* MediaModelIOSTests.swift in Sources */,
+				A1000000000000000000AB33 /* MediaModelMacTests.swift in Sources */,
 				B1000000000000000000AA1B /* StaleEntryMonitorTests.swift in Sources */,
 				B1000000000000000000AA12 /* LastFMScrobblerTests.swift in Sources */,
 				333C5C4C59C1652F7650E4CA /* CachedArtistTests.swift in Sources */,

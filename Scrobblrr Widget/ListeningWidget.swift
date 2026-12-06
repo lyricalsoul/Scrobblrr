@@ -25,6 +25,7 @@ struct ListeningEntry: TimelineEntry {
     var isSignedIn = true
     let nowPlaying: WidgetTrack?
     let recent: [WidgetTrack]
+    var couldNotLoad = false
 }
 
 extension ListeningEntry {
@@ -54,7 +55,7 @@ struct ListeningProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<ListeningEntry>) -> Void) {
         Task {
             let entry = await RecentTracksLoader.entry()
-            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(15 * 60))))
+            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(entry.couldNotLoad ? 5 * 60 : 15 * 60))))
         }
     }
 }
@@ -129,10 +130,14 @@ struct ListeningView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         } else {
-            Label(entry.isSignedIn ? "Nothing played yet" : "Open Scrobblrr to sign in", systemImage: "music.note")
+            Label(emptyMessage, systemImage: entry.couldNotLoad ? "wifi.exclamationmark" : "music.note")
                 .font(.headline)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var emptyMessage: LocalizedStringKey {
+        if !entry.isSignedIn { "Open Scrobblrr to sign in" } else if entry.couldNotLoad { "Can't reach Last.fm" } else { "Nothing played yet" }
     }
 
     private func row(_ track: WidgetTrack) -> some View {
@@ -307,7 +312,7 @@ enum RecentTracksLoader {
         }
         if let reusable { return entry(from: reusable, applying: changes) }
         guard let fetched = await fetch(username: username) else {
-            return cached.map { entry(from: $0, applying: changes) } ?? ListeningEntry(nowPlaying: nil, recent: [])
+            return cached.map { entry(from: $0, applying: changes) } ?? ListeningEntry(nowPlaying: nil, recent: [], couldNotLoad: true)
         }
         last.withLock { $0 = fetched }
         return entry(from: fetched, applying: changes)

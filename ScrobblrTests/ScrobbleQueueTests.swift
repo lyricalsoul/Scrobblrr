@@ -77,6 +77,24 @@ import LastFM
         #expect(fake.scrobbled == [Self.scrobble])
     }
 
+    @Test func sendingQueuedScrobblesNotifiesOnce() async throws {
+        var sent = 0
+        queue.onSent = { sent += 1 }
+        try insert()
+        try insert()
+        _ = await queue.processDue()
+        #expect(sent == 1)
+    }
+
+    @Test func failedRetryDoesNotNotify() async throws {
+        fake.scrobbleError = URLError(.timedOut)
+        var sent = 0
+        queue.onSent = { sent += 1 }
+        try insert()
+        _ = await queue.processDue()
+        #expect(sent == 0)
+    }
+
     @Test func retryableFailureIncrementsAttemptAndReschedules() async throws {
         fake.scrobbleError = URLError(.timedOut)
         let item = try insert()

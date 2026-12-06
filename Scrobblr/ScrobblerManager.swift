@@ -103,6 +103,12 @@ final class ScrobblerManager {
                 await self?.handle(event)
             }
         }
+
+        self.queue.onSent = { [weak self] in
+            guard let self else { return }
+            self.trackInfo.invalidateTrackInfoCache()
+            self.onLastFMChange(self.lastFM.username)
+        }
     }
 
     deinit {

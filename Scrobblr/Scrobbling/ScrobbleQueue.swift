@@ -22,6 +22,9 @@ final class ScrobbleQueue {
     private(set) var isFailing = false
 
     @ObservationIgnored var love: (Bool, String, String) async throws -> Void = { _, _, _ in }
+    // once per batch, so the widget and play counts catch up with scrobbles that were waiting
+    @ObservationIgnored var onSent: () -> Void = {}
+    @ObservationIgnored private var sentThisPass = false
 
     @ObservationIgnored private let modelContainer: ModelContainer
     @ObservationIgnored private let services: () -> [any Scrobbable]
@@ -145,6 +148,7 @@ final class ScrobbleQueue {
             if !due.isEmpty {
                 Logger.queue.info("Processing \(due.count) queued scrobble(s)")
             }
+            sentThisPass = false
             for item in due {
                 await process(item)
             }
@@ -152,6 +156,7 @@ final class ScrobbleQueue {
             for item in dueLoves {
                 await process(item)
             }
+            if sentThisPass { onSent() }
         }
         let soonest = [
             try? context.fetch(descriptor).first?.nextAttempt,
@@ -218,6 +223,7 @@ final class ScrobbleQueue {
             }
         } else {
             isFailing = false
+            sentThisPass = true
             context.delete(item)
             Logger.queue.info("Retry succeeded for \(service.name, privacy: .public): \(scrobble.artist, privacy: .public) - \(scrobble.track, privacy: .public)")
         }

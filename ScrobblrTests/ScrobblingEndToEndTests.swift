@@ -187,4 +187,46 @@ import LastFM
         #expect(await waitUntil { epistolares.state.value.trackInfoAlbumArtists == [nil] })
     }
 
+    @Test func lovingOverridesFetchedState() async throws {
+        let manager = make()
+        let track = info()
+        #expect(!manager.isLoved(track))
+        try await manager.setLoved(true, artist: track.artist, track: track.title)
+        #expect(manager.isLoved(track))
+        #expect(transport.state.value.loved.map(\.loved) == [true])
+    }
+
+    @Test func failedLoveReverts() async {
+        transport.state.mutate { $0.loveError = URLError(.notConnectedToInternet) }
+        let manager = make()
+        let track = info()
+        await #expect(throws: URLError.self) { try await manager.setLoved(true, artist: track.artist, track: track.title) }
+        #expect(!manager.isLoved(track))
+    }
+
+    @Test func failedLoveDoesNotUndoALaterChange() async throws {
+        let (release, releaser) = AsyncStream<Void>.makeStream()
+        let held = Locked(false)
+        transport.state.mutate { $0.loveGate = { loved in
+            guard loved, !held.mutate({ let was = $0; $0 = true; return was }) else { return }
+            for await _ in release { break }
+            throw URLError(.timedOut)
+        } }
+        let manager = make()
+        let track = info()
+        let slow = Task { try? await manager.setLoved(true, artist: track.artist, track: track.title) }
+        _ = await waitUntil { transport.state.value.loved.count == 1 }
+        try await manager.setLoved(false, artist: track.artist, track: track.title)
+        try await manager.setLoved(true, artist: track.artist, track: track.title)
+        releaser.yield()
+        await slow.value
+        #expect(manager.isLoved(track))
+    }
+
+    @Test func lovedMatchesIgnoringCase() async throws {
+        let manager = make()
+        try await manager.setLoved(true, artist: "ARTIST", track: "song")
+        #expect(manager.isLoved(info()))
+    }
+
 }

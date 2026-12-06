@@ -226,6 +226,27 @@ func historyItem(_ title: String = "Song", artist: String = "Artist", at seconds
         #expect(calls.value == [true])
     }
 
+    @Test func applyMarksPlaysLovedElsewhere() async {
+        let api = FakeEpistolares()
+        api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 2), historyItem("b", at: 1)]) }
+        let history = model(api)
+        await history.refresh()
+        let first = try! #require(history.entries.first)
+        history.apply(LovedChange(track: first.title.uppercased(), artist: first.artist.uppercased(), loved: true))
+        #expect(history.entries.map(\.loved) == [true, false])
+    }
+
+    @Test func refreshKeepsARecentLoveOverStaleData() async {
+        let api = FakeEpistolares()
+        api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 1)]) }
+        let history = model(api)
+        await history.refresh()
+        let entry = try! #require(history.entries.first)
+        history.apply(LovedChange(track: entry.title, artist: entry.artist, loved: true))
+        await history.refresh()
+        #expect(history.entries.first?.loved == true)
+    }
+
     @Test func setLovedRevertsWhenLastFMFails() async {
         let api = FakeEpistolares()
         api.state.mutate { $0.recentPages[1] = page(1, of: 1, [historyItem("a", at: 1)]) }

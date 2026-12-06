@@ -95,6 +95,14 @@ import Sentry
                 Divider()
             }
 
+            if scrobbler.isAuthenticated, let track = manager.displayInfo {
+                let loved = manager.isLoved(track)
+                Button(loved ? "Unlove This Track" : "Love This Track", systemImage: loved ? "heart.slash" : "heart") {
+                    Task { try? await manager.setLoved(!loved, artist: track.artist, track: track.title) }
+                }
+                Divider()
+            }
+
             Button("Open Scrobblrr") {
                 openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)

@@ -18,6 +18,7 @@ final class ScrobblerManager {
 
     private(set) var currentInfo: EpistolaresTrackInfo?
     private(set) var scrobblesCommitted = 0
+    private(set) var lovedOverride: LovedChange?
 
     #if os(macOS)
     var displayInfo: GenericPlaybackInfo? { presence.displayInfo }
@@ -236,6 +237,26 @@ final class ScrobblerManager {
         rawCurrent = nil
         currentInfo = nil
         coverImageUrl = nil
+    }
+
+    func isLoved(_ track: GenericPlaybackInfo) -> Bool {
+        if let lovedOverride, lovedOverride.matches(track: track.title, artist: track.artist) { return lovedOverride.loved }
+        return displayTrackInfo?.track.userScrobbles?.loved ?? false
+    }
+
+    func setLoved(_ loved: Bool, artist: String, track: String) async throws {
+        let change = LovedChange(track: track, artist: artist, loved: loved)
+        lovedOverride = change
+        do {
+            try await lastFM.setLoved(loved, artist: artist, track: track)
+        } catch {
+            // a newer change already replaced this one
+            if lovedOverride == change {
+                let revert = LovedChange(track: track, artist: artist, loved: !loved)
+                lovedOverride = revert
+            }
+            throw error
+        }
     }
 
     private func fetchTrackInfo(for info: GenericPlaybackInfo, scrobble: Scrobble?) {

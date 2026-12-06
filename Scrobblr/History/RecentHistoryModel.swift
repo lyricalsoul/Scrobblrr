@@ -30,6 +30,7 @@ final class RecentHistoryModel {
     @ObservationIgnored private var isLoadingMore = false
     @ObservationIgnored private var inFlight = 0
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var lovedChange: LovedChange?
 
     init(api: any EpistolaresAPI = Epistolares(), username: @escaping () -> String?, pageSize: Int = 50, setLoved: @escaping (Bool, String, String) async throws -> Void = { _, _, _ in }) {
         self.api = api
@@ -51,7 +52,7 @@ final class RecentHistoryModel {
             return
         }
         guard let response = await fetch(page: 1, as: name, failure: .firstPage), current == generation else { return }
-        entries = HistoryEntries.merge([], response.items.compactMap(HistoryEntry.init))
+        entries = withLovedChange(HistoryEntries.merge([], response.items.compactMap(HistoryEntry.init)))
         (page, totalPages, loadedUsername) = (1, response.totalPages, name)
     }
 
@@ -61,14 +62,14 @@ final class RecentHistoryModel {
         defer { isLoadingMore = false }
         let (current, next) = (generation, page + 1)
         guard let response = await fetch(page: next, as: name, failure: .nextPage), current == generation else { return }
-        entries = HistoryEntries.merge(entries, response.items.compactMap(HistoryEntry.init))
+        entries = withLovedChange(HistoryEntries.merge(entries, response.items.compactMap(HistoryEntry.init)))
         (page, totalPages) = (next, response.totalPages)
     }
 
     func mergeLatest() async {
         let current = generation
         guard page > 0, let name = loadedUsername, let response = await fetch(page: 1, as: name, failure: nil), current == generation else { return }
-        entries = HistoryEntries.merge(entries, response.items.compactMap(HistoryEntry.init))
+        entries = withLovedChange(HistoryEntries.merge(entries, response.items.compactMap(HistoryEntry.init)))
     }
 
     @discardableResult
@@ -86,8 +87,19 @@ final class RecentHistoryModel {
         }
     }
 
+    /// marks a love made elsewhere, and keeps it over stale pages while epistolares catches up
+    func apply(_ change: LovedChange) {
+        lovedChange = change
+        entries = withLovedChange(entries)
+    }
+
     private func mark(_ title: String, _ artist: String, loved: Bool) {
-        entries = entries.map { var copy = $0; if copy.title == title && copy.artist == artist { copy.loved = loved }; return copy }
+        apply(LovedChange(track: title, artist: artist, loved: loved))
+    }
+
+    private func withLovedChange(_ entries: [HistoryEntry]) -> [HistoryEntry] {
+        guard let lovedChange, Date.now.timeIntervalSince(lovedChange.at) < LovedChange.trustedFor else { return entries }
+        return entries.map { var copy = $0; if lovedChange.matches(track: copy.title, artist: copy.artist) { copy.loved = lovedChange.loved }; return copy }
     }
 
     private func fetch(page: Int, as username: String, failure: Failure?) async -> EpistolaresRecentTracks? {

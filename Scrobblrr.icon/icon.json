@@ -15,12 +15,22 @@
             },
             {
               "appearance" : "tinted",
-              "value" : "darken"
+              "value" : "plus-darker"
             }
           ],
-          "fill" : {
-            "solid" : "srgb:1.00000,0.14913,0.00000,1.00000"
-          },
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:1.00000,0.14913,0.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:1.00000,1.00000,1.00000,0.77629"
+              }
+            }
+          ],
           "image-name" : "2-slash.svg",
           "name" : "2-slash",
           "position" : {
@@ -32,11 +42,36 @@
           }
         },
         {
+          "blend-mode-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : "normal"
+            }
+          ],
           "fill-specializations" : [
             {
               "appearance" : "dark",
               "value" : {
                 "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.95000,0.95000,0.95000,0.47858",
+                  "srgb:1.00000,1.00000,1.00000,1.00000"
+                ],
+                "orientation" : {
+                  "start" : {
+                    "x" : 0.5479863124680198,
+                    "y" : 1.09156060485158
+                  },
+                  "stop" : {
+                    "x" : 0.49999999999999983,
+                    "y" : 0.16606736753909987
+                  }
+                }
               }
             }
           ],
